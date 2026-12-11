@@ -47,6 +47,22 @@ nav a:hover,nav a:focus-visible{background:var(--gold);color:#111;outline:none}
 nav .lang{margin-left:auto;display:flex;gap:2px;flex:none}
 nav .lang a[aria-current]{background:var(--bg);color:var(--ink)}
 
+/* flashcards */
+.fc{max-width:640px}
+.fcard{display:grid;place-items:center;width:100%;min-height:220px;padding:28px;border:3px solid var(--ink);border-radius:16px;background:var(--bg);color:var(--ink);cursor:pointer;text-align:center;font:inherit;box-shadow:8px 8px 0 var(--gold)}
+.fcard:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.fcard .fcf{font:700 clamp(22px,3vw,30px)/1.2 Unbounded,sans-serif}
+.fcard .fcb{display:none;font-size:17px;line-height:1.55}
+.fcard.flip .fcf{display:none}.fcard.flip .fcb{display:block}
+.fcard .fch{display:block;margin-top:14px;font-size:13px;color:var(--soft)}
+.fcard.flip .fch{display:none}
+.fcbar{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.fcbar .btn{flex:1 1 160px}
+.btn.no{background:var(--bg);color:var(--ink);border:2px solid var(--ink)}
+.btn.yes{background:var(--gold);color:#111}
+.fcmeta{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;padding:6px 0;color:var(--soft);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+
 /* scroll scrubber: reading depth + jump/drag through the document */
 .scrub{position:fixed;top:0;left:0;right:0;height:12px;z-index:50;background:#111;cursor:pointer;touch-action:none}
 .scrub i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold);pointer-events:none}
@@ -413,6 +429,49 @@ footer{padding:28px max(5vw,16px) 40px;font-size:14px;color:var(--soft);border-t
 <section class="band panel" id="craft"><div class="wrap">
 <div class="chap"><div class="num">3</div><div class="ttl"><h2>Ремесло: как UI живёт в движке</h2><p class="lead">То, что отличает игрового UI-художника от дизайнера, который «рисует красивые окна». Эти слова звучат каждый день, и именно по ним проверяют, работал ли человек уже с игровым UI. Каждый пункт с мини-схемой: что это, почему так и что делать в Figma.</p></div></div>
 <div class="craft" id="craftg"></div>
+<h3 class="sub">Figma: шпаргалка</h3>
+<p class="small">Главный рабочий инструмент. Вот что нужно знать, чтобы файл выглядел как в студии, а не как у дизайнера, случайно сюда зашедшего.</p>
+<div class="roles eight">
+<div><h3>Структура файла</h3><p>Страницы по порядку: Cover, Flows, Wireframes, Screens, UI Kit, Export, Archive. Фреймы экранов — в базовом разрешении игры.</p></div>
+<div><h3>Компоненты</h3><p>Главный компонент и его экземпляры (instances). Меняешь главный — меняются все. В экземпляре можно переопределить текст или иконку (override).</p></div>
+<div><h3>Варианты</h3><p>Одна кнопка со свойствами: State = Default / Pressed / Disabled, Size = S / M / L. Плюс свойства компонента: текст, переключатель, замена иконки.</p></div>
+<div><h3>Auto layout</h3><p>Направление, отступы внутри (padding), промежуток (gap), размер Hug / Fill / Fixed. Кнопка, которая растёт с текстом, — то же, что 9-slice в движке.</p></div>
+<div><h3>Constraints и сетки</h3><p>Constraints (привязки к краям или центру) — это anchors в движке. Layout grid задаёт колонки и поля, в том числе safe area.</p></div>
+<div><h3>Стили и переменные</h3><p>Цвета, текст, эффекты — только стилями или переменными (variables). Рескин ивента — другой режим переменных, а не ручная перекраска.</p></div>
+<div><h3>Названия</h3><p>Слои и компоненты на английском: Button/Primary/Default, ic_coin, bg_popup. Разработчик ищет по названию, а не по картинке.</p></div>
+<div><h3>Библиотека</h3><p>UI-кит публикуют как библиотеку (Publish library), и все файлы игры берут компоненты из неё. Обновления приходят в один клик.</p></div>
+<div><h3>Прототип</h3><p>Переходы между фреймами, Smart Animate, оверлеи для попапов. Достаточно, чтобы показать флоу GD и AD.</p></div>
+<div><h3>Экспорт</h3><p>Export settings на слое: PNG @1x / @2x / @3x, суффиксы в названиях. Отдельная страница Export с готовыми спрайтами.</p></div>
+<div><h3>Передача</h3><p>Разметка отступов, состояния, примечания рядом с экраном. Если в студии есть Dev Mode, отмечать готовые экраны как Ready for dev.</p></div>
+<div><h3>Версии</h3><p>Перед большой правкой — сохранённая версия в истории (Save to version history) или ветка. Ничего не потеряется.</p></div>
+</div>
+<div class="cols2" style="margin-top:40px">
+<div>
+<h3 style="font-size:24px;margin-bottom:12px">Горячие клавиши</h3>
+<div class="scroll"><table>
+<tr><th>Действие</th><th>Windows</th><th>Mac</th></tr>
+<tr><td>Добавить auto layout</td><td>Shift+A</td><td>Shift+A</td></tr>
+<tr><td>Создать компонент</td><td>Ctrl+Alt+K</td><td>⌥⌘K</td></tr>
+<tr><td>Обернуть во фрейм</td><td>Ctrl+Alt+G</td><td>⌥⌘G</td></tr>
+<tr><td>Переименовать слой</td><td>Ctrl+R</td><td>⌘R</td></tr>
+<tr><td>Дублировать</td><td>Ctrl+D</td><td>⌘D</td></tr>
+<tr><td>Экспорт</td><td>Ctrl+Shift+E</td><td>⇧⌘E</td></tr>
+<tr><td>Измерить расстояние</td><td>удерживать Alt</td><td>удерживать ⌥</td></tr>
+</table></div>
+</div>
+<div>
+<h3 style="font-size:24px;margin-bottom:12px">Claude и Figma вместе</h3>
+<p>Claude подключается к Figma через коннектор и видит файл по ссылке. Что с этим делать:</p>
+<ul class="ticks">
+<li>Проверить экран: каких состояний не хватает, где ломается иерархия, что будет с длинным текстом.</li>
+<li>Проверить порядок в файле: названия слоёв, компоненты вместо копий, стили вместо ручных цветов.</li>
+<li>Составить таблицу вариантов кнопки или плашки, прежде чем их рисовать.</li>
+<li>Написать спецификацию для передачи разработчику: размеры, отступы, состояния, 9-slice.</li>
+<li>Если дать доступ на редактирование, Claude может сам создавать фреймы, компоненты и переименовывать слои. Результат всегда проверять глазами.</li>
+</ul>
+<blockquote class="quiet" style="margin-top:16px">Пример запроса: «Вот ссылка на фрейм магазина. Проверь, каких состояний не хватает кнопкам, и составь список названий слоёв, которые не соответствуют схеме Button/Primary/Default».</blockquote>
+</div>
+</div>
 </div></section>
 
 <section class="band" id="process"><div class="wrap">
@@ -537,9 +596,67 @@ footer{padding:28px max(5vw,16px) 40px;font-size:14px;color:var(--soft);border-t
 <div class="qa" id="qa"></div>
 <h3 class="sub">Фразы, с которыми легко начать</h3>
 <div class="scroll"><table class="stack phr"><thead><tr><th>На английском</th><th>Когда и зачем</th></tr></thead><tbody id="phr"></tbody></table></div>
+<h3 class="sub">Как это произносить</h3>
+<p class="small">Так эти слова звучат в студиях. Английские сокращения часто читают по буквам.</p>
+<div class="scroll"><table>
+<tr><th>Слово</th><th>Произношение</th><th>Примечание</th></tr>
+<tr><td>UI / UX</td><td>ю-ай / ю-экс</td><td>«UI/UX» говорят «ю-ай ю-экс»</td></tr>
+<tr><td>HUD</td><td>хад</td><td>одним словом, не по буквам</td></tr>
+<tr><td>GUI</td><td>гуи или джи-ю-ай</td><td>звучит реже, чаще просто UI</td></tr>
+<tr><td>FTUE</td><td>эф-ти-ю-и</td><td>по буквам</td></tr>
+<tr><td>F2P</td><td>фри-ту-плей</td><td></td></tr>
+<tr><td>IAP</td><td>ай-эй-пи</td><td>по буквам</td></tr>
+<tr><td>LiveOps</td><td>лайв-опс</td><td></td></tr>
+<tr><td>Gacha</td><td>гача</td><td>из японского</td></tr>
+<tr><td>Juice</td><td>джус</td><td></td></tr>
+<tr><td>9-slice</td><td>найн-слайс</td><td></td></tr>
+<tr><td>Asset</td><td>эсет</td><td>в студиях часто говорят «ассет»</td></tr>
+<tr><td>Sprite / atlas</td><td>спрайт / этлас</td><td>по-русски обычно «атлас»</td></tr>
+<tr><td>Wireframe / mockup</td><td>вайрфрейм / мокап</td><td></td></tr>
+<tr><td>Prefab</td><td>префаб</td><td>сохранённый объект в Unity</td></tr>
+<tr><td>Figma / Unity / Unreal</td><td>фигма / юнити / анрил</td><td></td></tr>
+<tr><td>PNG / PSD</td><td>пи-эн-джи / пи-эс-ди</td><td>в разговоре часто «пэ-эн-гэ», «пэ-эс-дэ»</td></tr>
+<tr><td>Safe area</td><td>сейф эриа</td><td></td></tr>
+</table></div>
 <h3 class="sub">Словарь студии</h3>
 <p class="small">Слова, которые будут звучать на собеседовании и в первую неделю работы. Термины из главы 2 здесь не повторяются.</p>
 <div class="gloss" id="gloss"></div>
+<h3 class="sub">Шпаргалка перед собеседованием</h3>
+<div class="cols2">
+<div>
+<h3 style="font-size:18px;margin-bottom:10px">Иметь под рукой</h3>
+<ul class="ticks">
+<li>Ссылку на портфолио и PDF, открытые во вкладках.</li>
+<li>Три короткие истории: решение, которым гордишься; правка, с которой не согласилась и как договорились; как уложилась в жёсткий дедлайн.</li>
+<li>Ответ «почему геймдев» на одну минуту, честно и без оправданий за книги.</li>
+<li>Одна игра студии, в которую поиграла, и одно наблюдение о её UI.</li>
+<li>Разбор любого экрана по пяти шагам выше.</li>
+<li>Свои ожидания: формат, часы, ставка. Хотя бы примерно.</li>
+<li>Стакан воды и тишина. Камера на уровне глаз.</li>
+</ul>
+</div>
+<div>
+<h3 style="font-size:18px;margin-bottom:10px">Что спросить у студии</h3>
+<ul class="ticks">
+<li>Кто ставит задачи UI и кто даёт финальный апрув?</li>
+<li>Есть ли UI-кит и арт-библия, или их нужно строить?</li>
+<li>Сколько людей в UI-команде и с кем я буду работать каждый день?</li>
+<li>Какая доля работы — новые фичи, а какая — LiveOps-ивенты и рескины?</li>
+<li>Кто собирает UI в движке и как устроена передача?</li>
+<li>Как студия относится к AI-инструментам в пайплайне?</li>
+<li>Как выглядят первые три месяца для нового человека?</li>
+</ul>
+<p class="small" style="margin-top:10px">Вопросы показывают опыт не хуже ответов. Двух-трёх достаточно.</p>
+</div>
+</div>
+<h3 class="sub">Карточки: проверь себя</h3>
+<p class="small">Все термины из глав 2, 3 и словаря студии. Коснись карточки, чтобы увидеть объяснение. «Знаю» убирает карточку из колоды, «Ещё нет» возвращает её чуть позже. Прогресс сохраняется в этом браузере.</p>
+<div class="fc">
+<div class="chips" id="fcdeck" role="group" aria-label="Колода"></div>
+<button type="button" class="fcard" id="fccard" aria-live="polite"><span class="fcf"></span><span class="fcb"></span><span class="fch">коснись, чтобы перевернуть</span></button>
+<div class="fcbar"><button type="button" class="btn no" id="fcno">Ещё нет</button><button type="button" class="btn yes" id="fcyes">Знаю</button></div>
+<div class="fcmeta"><span class="small" id="fcstat"></span><button type="button" class="linkbtn" id="fcreset">Сбросить эту колоду</button></div>
+</div>
 </div></section>
 
 <section class="band panel" id="ai"><div class="wrap">
@@ -661,6 +778,20 @@ footer{padding:28px max(5vw,16px) 40px;font-size:14px;color:var(--soft);border-t
 <div><h3>Инди</h3><p>Маленькая команда, много свободы, часто один человек на весь UI.</p></div>
 </div>
 <p class="small" style="margin-top:12px">В вакансии смотреть не на название, а на обязанности: «UI Artist», «UI/UX Designer» и «Game Artist (UI)» часто означают одно и то же.</p>
+
+<h3 class="sub">Рынок в цифрах</h3>
+<p class="small">Медианы из открытых опросов. В Украине это сумма «на руки» в долларах в месяц. Отдельной категории «UI-художник в геймдеве» в опросах нет, поэтому смотреть на ближайшие роли.</p>
+<div class="scroll"><table>
+<tr><th>Роль</th><th>Медиана</th><th>Данные</th><th>Источник</th></tr>
+<tr><td>UI/UX-дизайнер, все уровни</td><td>$1 730 / мес.</td><td>декабрь 2025</td><td><a href="https://dou.ua/lenta/articles/salary-report-non-tech-winter-2026/">DOU</a></td></tr>
+<tr><td>UI/UX-дизайнер: Junior · Senior</td><td>$800 · $3 200 / мес.</td><td>декабрь 2024</td><td><a href="https://dou.ua/lenta/articles/salary-report-design-winter-2025/">DOU</a></td></tr>
+<tr><td>2D-художник в геймдеве: Junior · Middle</td><td>$850 · $1 450 / мес.</td><td>конец 2024</td><td><a href="https://gamedev.dou.ua/articles/gamedev-salaries-winter-2025/">DOU Gamedev</a></td></tr>
+<tr><td>Художник / аниматор в геймдеве, все уровни</td><td>$2 050 / мес.</td><td>лето 2026</td><td><a href="https://gamedev.dou.ua/articles/gamedev-salaries-summer-2026/">DOU Gamedev</a></td></tr>
+<tr><td>Для сравнения: геймдизайнер Junior · Middle · Senior</td><td>$900 · $1 875 · $3 250 / мес.</td><td>лето 2026</td><td><a href="https://gamedev.dou.ua/articles/gamedev-salaries-summer-2026/">DOU Gamedev</a></td></tr>
+<tr><td>Дизайн в целом: нанятые кандидаты · вилка в вакансиях</td><td>$2 000 · $1 500–2 500 / мес.</td><td>последние 30 дней</td><td><a href="https://djinni.co/salaries/?category=design">Djinni</a></td></tr>
+<tr><td>США, визуальные художники в играх</td><td>≈ $124 тыс. / год до налогов (среднее)</td><td>2025</td><td><a href="https://www.pocketgamer.biz/survey-finds-over-half-of-us-game-industry-workers-feel-pay-doesnt-reflect-their-role/">GDC через PocketGamer.biz</a></td></tr>
+</table></div>
+<p class="small" style="margin-top:10px">Выборки небольшие, несколько сотен человек на роль, и цифры меняются от опроса к опросу. Американские данные — другая страна и сумма до налогов, это не ориентир для удалённой работы из Украины.</p>
 
 <h3 class="sub">Первые 90 дней</h3>
 <ol class="flow">
@@ -1303,6 +1434,27 @@ const gloss=[
 ['Pseudo-localization','фальшивые длинные тексты для проверки макета'],['A/B test','две версии для разных групп игроков, сравнение метрик'],['Playtest','наблюдение за живыми игроками'],['Placeholder','временный арт до финала'],
 ['Build','собранная версия игры для проверки'],['Hand-off','передача макетов разработчикам'],['UI kit','библиотека компонентов и стилей игры'],['Style guide / UI bible','правила стиля UI для всей команды']];
 document.getElementById('gloss').innerHTML=gloss.map(g=>`<div><b>${g[0]}</b><span>${g[1]}</span></div>`).join('');
+const FC={d:["Все","Паттерны","Ремесло","Словарь"],stat:(n,m)=>`Знаю ${n} из ${m}`,done:"Все карточки этой колоды отмечены как знакомые. Можно сбросить и пройти ещё раз."};
+/* flashcards: terms from patterns, craft and the studio glossary */
+{const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+const decks={[FC.d[1]]:pats.map(p=>[p[1],p[2]+' — '+p[3]]),[FC.d[2]]:craft.map(c=>[c[0],c[1]+' — '+strip(c[3])]),[FC.d[3]]:gloss.map(g=>[g[0],g[1]])};
+decks[FC.d[0]]=[].concat(...Object.values(decks));
+const KEY='gameui-cards';let known={};try{known=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const saveK=()=>{try{localStorage.setItem(KEY,JSON.stringify(known))}catch(e){}};
+const el=id=>document.getElementById(id);let deck=FC.d[0],queue=[],cur=null;
+const card=el('fccard'),f=card.querySelector('.fcf'),b=card.querySelector('.fcb');
+const fill=()=>{queue=decks[deck].filter(c=>!known[c[0]]);for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}};
+const show=()=>{const all=decks[deck],n=all.filter(c=>known[c[0]]).length;el('fcstat').textContent=FC.stat(n,all.length);card.classList.remove('flip');
+ cur=queue.shift()||null;if(!cur){f.textContent=FC.done;b.textContent='';el('fcyes').disabled=el('fcno').disabled=true;return}
+ el('fcyes').disabled=el('fcno').disabled=false;f.textContent=cur[0];b.textContent=cur[1]};
+el('fcdeck').innerHTML=FC.d.map(d=>`<button type="button" aria-pressed="${d===deck}">${d}</button>`).join('');
+el('fcdeck').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;deck=x.textContent;el('fcdeck').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===x));fill();show()});
+card.addEventListener('click',()=>{if(cur)card.classList.toggle('flip')});
+el('fcyes').addEventListener('click',()=>{if(!cur)return;known[cur[0]]=1;saveK();show()});
+el('fcno').addEventListener('click',()=>{if(!cur)return;queue.splice(Math.min(queue.length,3),0,cur);show()});
+el('fcreset').addEventListener('click',()=>{decks[deck].forEach(c=>delete known[c[0]]);saveK();fill();show()});
+fill();show();}
+
 
 /* resources */
 const R=window.RES||[];

@@ -47,6 +47,22 @@ nav a:hover,nav a:focus-visible{background:var(--gold);color:#111;outline:none}
 nav .lang{margin-left:auto;display:flex;gap:2px;flex:none}
 nav .lang a[aria-current]{background:var(--bg);color:var(--ink)}
 
+/* flashcards */
+.fc{max-width:640px}
+.fcard{display:grid;place-items:center;width:100%;min-height:220px;padding:28px;border:3px solid var(--ink);border-radius:16px;background:var(--bg);color:var(--ink);cursor:pointer;text-align:center;font:inherit;box-shadow:8px 8px 0 var(--gold)}
+.fcard:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.fcard .fcf{font:700 clamp(22px,3vw,30px)/1.2 Unbounded,sans-serif}
+.fcard .fcb{display:none;font-size:17px;line-height:1.55}
+.fcard.flip .fcf{display:none}.fcard.flip .fcb{display:block}
+.fcard .fch{display:block;margin-top:14px;font-size:13px;color:var(--soft)}
+.fcard.flip .fch{display:none}
+.fcbar{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.fcbar .btn{flex:1 1 160px}
+.btn.no{background:var(--bg);color:var(--ink);border:2px solid var(--ink)}
+.btn.yes{background:var(--gold);color:#111}
+.fcmeta{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;padding:6px 0;color:var(--soft);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+
 /* scroll scrubber: reading depth + jump/drag through the document */
 .scrub{position:fixed;top:0;left:0;right:0;height:12px;z-index:50;background:#111;cursor:pointer;touch-action:none}
 .scrub i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold);pointer-events:none}
@@ -413,6 +429,49 @@ footer{padding:28px max(5vw,16px) 40px;font-size:14px;color:var(--soft);border-t
 <section class="band panel" id="craft"><div class="wrap">
 <div class="chap"><div class="num">3</div><div class="ttl"><h2>Ремесло: як UI живе в рушії</h2><p class="lead">Те, що відрізняє ігрового UI-художника від дизайнера, який «малює гарні вікна». Ці слова звучать щодня, і саме на них перевіряють, чи людина вже працювала з ігровим UI. Кожен пункт з міні-схемою: що це, чому так, і що робити у Figma.</p></div></div>
 <div class="craft" id="craftg"></div>
+<h3 class="sub">Figma: шпаргалка</h3>
+<p class="small">Головний робочий інструмент. Ось що треба знати, щоб файл виглядав як у студії, а не як у дизайнера, що випадково сюди зайшов.</p>
+<div class="roles eight">
+<div><h3>Структура файлу</h3><p>Сторінки по порядку: Cover, Flows, Wireframes, Screens, UI Kit, Export, Archive. Фрейми екранів — у базовій роздільності гри.</p></div>
+<div><h3>Компоненти</h3><p>Головний компонент і його екземпляри (instances). Змінюєш головний — змінюються всі. В екземплярі можна перевизначити текст чи іконку (override).</p></div>
+<div><h3>Варіанти</h3><p>Одна кнопка з властивостями: State = Default / Pressed / Disabled, Size = S / M / L. Плюс властивості компонента: текст, перемикач, заміна іконки.</p></div>
+<div><h3>Auto layout</h3><p>Напрямок, відступи всередині (padding), проміжок (gap), розмір Hug / Fill / Fixed. Кнопка, що росте з текстом, — те саме, що 9-slice у рушії.</p></div>
+<div><h3>Constraints і сітки</h3><p>Constraints (прив’язки до країв чи центру) — це anchors у рушії. Layout grid задає колонки і поля, зокрема safe area.</p></div>
+<div><h3>Стилі і змінні</h3><p>Кольори, текст, ефекти — тільки стилями або змінними (variables). Рескін івенту — інший режим змінних, а не ручне перефарбування.</p></div>
+<div><h3>Назви</h3><p>Шари і компоненти англійською: Button/Primary/Default, ic_coin, bg_popup. Розробник шукає за назвою, а не за картинкою.</p></div>
+<div><h3>Бібліотека</h3><p>UI-кіт публікують як бібліотеку (Publish library), і всі файли гри беруть компоненти з неї. Оновлення приходять в один клік.</p></div>
+<div><h3>Прототип</h3><p>Переходи між фреймами, Smart Animate, оверлеї для попапів. Досить, щоб показати флоу GD і AD.</p></div>
+<div><h3>Експорт</h3><p>Export settings на шарі: PNG @1x / @2x / @3x, суфікси в назвах. Окрема сторінка Export з готовими спрайтами.</p></div>
+<div><h3>Передача</h3><p>Розмітка відступів, стани, примітки поруч з екраном. Якщо в студії є Dev Mode, позначати готові екрани як Ready for dev.</p></div>
+<div><h3>Версії</h3><p>Перед великою правкою — збережена версія в історії (Save to version history) або гілка. Нічого не загубиться.</p></div>
+</div>
+<div class="cols2" style="margin-top:40px">
+<div>
+<h3 style="font-size:24px;margin-bottom:12px">Гарячі клавіші</h3>
+<div class="scroll"><table>
+<tr><th>Дія</th><th>Windows</th><th>Mac</th></tr>
+<tr><td>Додати auto layout</td><td>Shift+A</td><td>Shift+A</td></tr>
+<tr><td>Створити компонент</td><td>Ctrl+Alt+K</td><td>⌥⌘K</td></tr>
+<tr><td>Обгорнути у фрейм</td><td>Ctrl+Alt+G</td><td>⌥⌘G</td></tr>
+<tr><td>Перейменувати шар</td><td>Ctrl+R</td><td>⌘R</td></tr>
+<tr><td>Дублювати</td><td>Ctrl+D</td><td>⌘D</td></tr>
+<tr><td>Експорт</td><td>Ctrl+Shift+E</td><td>⇧⌘E</td></tr>
+<tr><td>Виміряти відстань</td><td>утримувати Alt</td><td>утримувати ⌥</td></tr>
+</table></div>
+</div>
+<div>
+<h3 style="font-size:24px;margin-bottom:12px">Claude і Figma разом</h3>
+<p>Claude підключається до Figma через конектор і бачить файл за посиланням. Що з цим робити:</p>
+<ul class="ticks">
+<li>Перевірити екран: яких станів бракує, де ламається ієрархія, що буде з довгим текстом.</li>
+<li>Перевірити порядок у файлі: назви шарів, компоненти замість копій, стилі замість ручних кольорів.</li>
+<li>Скласти таблицю варіантів кнопки чи плашки перед тим, як їх малювати.</li>
+<li>Написати специфікацію для передачі розробнику: розміри, відступи, стани, 9-slice.</li>
+<li>Якщо дати доступ на редагування, Claude може сам створювати фрейми, компоненти і перейменовувати шари. Результат завжди перевіряти очима.</li>
+</ul>
+<blockquote class="quiet" style="margin-top:16px">Приклад запиту: «Ось посилання на фрейм магазину. Перевір, яких станів бракує кнопкам, і склади список назв шарів, які не відповідають схемі Button/Primary/Default».</blockquote>
+</div>
+</div>
 </div></section>
 
 <section class="band" id="process"><div class="wrap">
@@ -537,9 +596,67 @@ footer{padding:28px max(5vw,16px) 40px;font-size:14px;color:var(--soft);border-t
 <div class="qa" id="qa"></div>
 <h3 class="sub">Фрази, з якими легко почати</h3>
 <div class="scroll"><table class="stack phr"><thead><tr><th>Англійською</th><th>Коли і навіщо</th></tr></thead><tbody id="phr"></tbody></table></div>
+<h3 class="sub">Як це вимовляти</h3>
+<p class="small">Так ці слова звучать у студіях. Англійські скорочення часто читають по літерах.</p>
+<div class="scroll"><table>
+<tr><th>Слово</th><th>Вимова</th><th>Примітка</th></tr>
+<tr><td>UI / UX</td><td>ю-ай / ю-екс</td><td>«UI/UX» кажуть «ю-ай ю-екс»</td></tr>
+<tr><td>HUD</td><td>хад</td><td>одним словом, не по літерах</td></tr>
+<tr><td>GUI</td><td>гуї або джі-ю-ай</td><td>звучить рідше, частіше просто UI</td></tr>
+<tr><td>FTUE</td><td>еф-ті-ю-і</td><td>по літерах</td></tr>
+<tr><td>F2P</td><td>фрі-ту-плей</td><td></td></tr>
+<tr><td>IAP</td><td>ай-ей-пі</td><td>по літерах</td></tr>
+<tr><td>LiveOps</td><td>лайв-опс</td><td></td></tr>
+<tr><td>Gacha</td><td>гача</td><td>з японської</td></tr>
+<tr><td>Juice</td><td>джус</td><td></td></tr>
+<tr><td>9-slice</td><td>найн-слайс</td><td></td></tr>
+<tr><td>Asset</td><td>есет</td><td>у студіях часто кажуть «асет»</td></tr>
+<tr><td>Sprite / atlas</td><td>спрайт / етлас</td><td>українською зазвичай «атлас»</td></tr>
+<tr><td>Wireframe / mockup</td><td>вайрфрейм / мокап</td><td></td></tr>
+<tr><td>Prefab</td><td>префаб</td><td>збережений об’єкт у Unity</td></tr>
+<tr><td>Figma / Unity / Unreal</td><td>фіґма / юніті / анріл</td><td></td></tr>
+<tr><td>PNG / PSD</td><td>пі-ен-джі / пі-ес-ді</td><td>у розмові часто «пеенге», «пеесде»</td></tr>
+<tr><td>Safe area</td><td>сейф еріа</td><td></td></tr>
+</table></div>
 <h3 class="sub">Словник студії</h3>
 <p class="small">Слова, які звучатимуть на співбесіді і в першому тижні роботи. Терміни з глави 2 тут не повторюються.</p>
 <div class="gloss" id="gloss"></div>
+<h3 class="sub">Шпаргалка перед співбесідою</h3>
+<div class="cols2">
+<div>
+<h3 style="font-size:18px;margin-bottom:10px">Мати під рукою</h3>
+<ul class="ticks">
+<li>Посилання на портфоліо і PDF, відкриті у вкладках.</li>
+<li>Три короткі історії: рішення, яким пишаєшся; правка, з якою не погодилась і як домовились; як вклалась у жорсткий дедлайн.</li>
+<li>Відповідь «чому геймдев» на одну хвилину, чесно і без виправдань за книжки.</li>
+<li>Одна гра студії, в яку пограла, і одне спостереження про її UI.</li>
+<li>Розбір будь-якого екрана за п’ятьма кроками вище.</li>
+<li>Свої очікування: формат, години, ставка. Хоча б приблизно.</li>
+<li>Склянка води і тиша. Камера на рівні очей.</li>
+</ul>
+</div>
+<div>
+<h3 style="font-size:18px;margin-bottom:10px">Що спитати в студії</h3>
+<ul class="ticks">
+<li>Хто ставить задачі UI і хто дає фінальний апрув?</li>
+<li>Чи є UI-кіт і арт-бібл, чи їх треба будувати?</li>
+<li>Скільки людей в UI-команді і з ким я працюватиму щодня?</li>
+<li>Яка частка роботи — нові фічі, а яка — LiveOps-івенти й рескіни?</li>
+<li>Хто збирає UI в рушії і як влаштована передача?</li>
+<li>Як студія ставиться до AI-інструментів у пайплайні?</li>
+<li>Як виглядають перші три місяці для нової людини?</li>
+</ul>
+<p class="small" style="margin-top:10px">Питання показують досвід не гірше за відповіді. Двох-трьох достатньо.</p>
+</div>
+</div>
+<h3 class="sub">Картки: перевір себе</h3>
+<p class="small">Усі терміни з глав 2, 3 і словника студії. Торкнись картки, щоб побачити пояснення. «Знаю» прибирає картку з колоди, «Ще ні» повертає її трохи пізніше. Прогрес зберігається в цьому браузері.</p>
+<div class="fc">
+<div class="chips" id="fcdeck" role="group" aria-label="Колода"></div>
+<button type="button" class="fcard" id="fccard" aria-live="polite"><span class="fcf"></span><span class="fcb"></span><span class="fch">торкнись, щоб перевернути</span></button>
+<div class="fcbar"><button type="button" class="btn no" id="fcno">Ще ні</button><button type="button" class="btn yes" id="fcyes">Знаю</button></div>
+<div class="fcmeta"><span class="small" id="fcstat"></span><button type="button" class="linkbtn" id="fcreset">Скинути цю колоду</button></div>
+</div>
 </div></section>
 
 <section class="band panel" id="ai"><div class="wrap">
@@ -661,6 +778,20 @@ footer{padding:28px max(5vw,16px) 40px;font-size:14px;color:var(--soft);border-t
 <div><h3>Інді</h3><p>Маленька команда, багато свободи, часто одна людина на весь UI.</p></div>
 </div>
 <p class="small" style="margin-top:12px">У вакансії дивитись не на назву, а на обов’язки: «UI Artist», «UI/UX Designer» і «Game Artist (UI)» часто означають одне й те саме.</p>
+
+<h3 class="sub">Ринок у цифрах</h3>
+<p class="small">Медіани з відкритих опитувань. В Україні це сума «на руки» в доларах на місяць. Окремої категорії «UI-художник у геймдеві» в опитуваннях немає, тож дивитись на найближчі ролі.</p>
+<div class="scroll"><table>
+<tr><th>Роль</th><th>Медіана</th><th>Дані</th><th>Джерело</th></tr>
+<tr><td>UI/UX-дизайнер, усі рівні</td><td>$1 730 / міс.</td><td>грудень 2025</td><td><a href="https://dou.ua/lenta/articles/salary-report-non-tech-winter-2026/">DOU</a></td></tr>
+<tr><td>UI/UX-дизайнер: Junior · Senior</td><td>$800 · $3 200 / міс.</td><td>грудень 2024</td><td><a href="https://dou.ua/lenta/articles/salary-report-design-winter-2025/">DOU</a></td></tr>
+<tr><td>2D-художник у геймдеві: Junior · Middle</td><td>$850 · $1 450 / міс.</td><td>кінець 2024</td><td><a href="https://gamedev.dou.ua/articles/gamedev-salaries-winter-2025/">DOU Gamedev</a></td></tr>
+<tr><td>Художник / аніматор у геймдеві, усі рівні</td><td>$2 050 / міс.</td><td>літо 2026</td><td><a href="https://gamedev.dou.ua/articles/gamedev-salaries-summer-2026/">DOU Gamedev</a></td></tr>
+<tr><td>Для порівняння: геймдизайнер Junior · Middle · Senior</td><td>$900 · $1 875 · $3 250 / міс.</td><td>літо 2026</td><td><a href="https://gamedev.dou.ua/articles/gamedev-salaries-summer-2026/">DOU Gamedev</a></td></tr>
+<tr><td>Дизайн загалом: найняті кандидати · вилка у вакансіях</td><td>$2 000 · $1 500–2 500 / міс.</td><td>останні 30 днів</td><td><a href="https://djinni.co/salaries/?category=design">Djinni</a></td></tr>
+<tr><td>США, візуальні художники в іграх</td><td>≈ $124 тис. / рік до податків (середнє)</td><td>2025</td><td><a href="https://www.pocketgamer.biz/survey-finds-over-half-of-us-game-industry-workers-feel-pay-doesnt-reflect-their-role/">GDC через PocketGamer.biz</a></td></tr>
+</table></div>
+<p class="small" style="margin-top:10px">Вибірки невеликі, кілька сотень людей на роль, і цифри рухаються від опитування до опитування. Американські дані — інша країна і сума до податків, це не орієнтир для віддаленої роботи з України.</p>
 
 <h3 class="sub">Перші 90 днів</h3>
 <ol class="flow">
@@ -1303,6 +1434,27 @@ const gloss=[
 ['Pseudo-localization','фальшиві довгі тексти для перевірки макета'],['A/B test','дві версії для різних груп гравців, порівняння метрик'],['Playtest','спостереження за живими гравцями'],['Placeholder','тимчасовий арт до фіналу'],
 ['Build','зібрана версія гри для перевірки'],['Hand-off','передача макетів розробникам'],['UI kit','бібліотека компонентів і стилів гри'],['Style guide / UI bible','правила стилю UI для всієї команди']];
 document.getElementById('gloss').innerHTML=gloss.map(g=>`<div><b>${g[0]}</b><span>${g[1]}</span></div>`).join('');
+const FC={d:["Усі","Патерни","Ремесло","Словник"],stat:(n,m)=>`Знаю ${n} з ${m}`,done:"Усі картки цієї колоди позначені як знайомі. Можна скинути і пройти ще раз."};
+/* flashcards: terms from patterns, craft and the studio glossary */
+{const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+const decks={[FC.d[1]]:pats.map(p=>[p[1],p[2]+' — '+p[3]]),[FC.d[2]]:craft.map(c=>[c[0],c[1]+' — '+strip(c[3])]),[FC.d[3]]:gloss.map(g=>[g[0],g[1]])};
+decks[FC.d[0]]=[].concat(...Object.values(decks));
+const KEY='gameui-cards';let known={};try{known=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const saveK=()=>{try{localStorage.setItem(KEY,JSON.stringify(known))}catch(e){}};
+const el=id=>document.getElementById(id);let deck=FC.d[0],queue=[],cur=null;
+const card=el('fccard'),f=card.querySelector('.fcf'),b=card.querySelector('.fcb');
+const fill=()=>{queue=decks[deck].filter(c=>!known[c[0]]);for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}};
+const show=()=>{const all=decks[deck],n=all.filter(c=>known[c[0]]).length;el('fcstat').textContent=FC.stat(n,all.length);card.classList.remove('flip');
+ cur=queue.shift()||null;if(!cur){f.textContent=FC.done;b.textContent='';el('fcyes').disabled=el('fcno').disabled=true;return}
+ el('fcyes').disabled=el('fcno').disabled=false;f.textContent=cur[0];b.textContent=cur[1]};
+el('fcdeck').innerHTML=FC.d.map(d=>`<button type="button" aria-pressed="${d===deck}">${d}</button>`).join('');
+el('fcdeck').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;deck=x.textContent;el('fcdeck').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===x));fill();show()});
+card.addEventListener('click',()=>{if(cur)card.classList.toggle('flip')});
+el('fcyes').addEventListener('click',()=>{if(!cur)return;known[cur[0]]=1;saveK();show()});
+el('fcno').addEventListener('click',()=>{if(!cur)return;queue.splice(Math.min(queue.length,3),0,cur);show()});
+el('fcreset').addEventListener('click',()=>{decks[deck].forEach(c=>delete known[c[0]]);saveK();fill();show()});
+fill();show();}
+
 
 /* resources */
 const R=window.RES||[];
