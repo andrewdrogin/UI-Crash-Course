@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ігровий UI за тиждень</title>
+<meta name="claude:search" content="Посібник з UI/UX у геймдеві для досвідченого дизайнера, який переходить в ігри: план на 7 днів, основи ігрового інтерфейсу, словник UI-патернів, технічне ремесло (9-slice, експорт, атласи), 31 картка гри з розбором екранів, підготовка до співбесіди і AI у пайплайні. Сторінка зверстана як друкований посібник на модульній сітці з жовтими плашками, схемами екранів, живою демонстрацією «juice» і трекером прогресу.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, made to the standard of a serious design book
+   IDEA a printed field manual / specimen book on a visible modular grid: chapters, plates, numbered callouts
+   PICTURE the anatomy of a mobile game screen drawn as a plate, every part numbered and explained
+   COLOUR white paper, black ink, reward-gold #ffc800 as the dominant field, notification-red #ff3b30 as the one accent
+   TYPE Unbounded (wide, game-like display) + Onest (calm Cyrillic text)
+   LAYOUT 12-column grid; hero plate spans the band with legend columns either side; stacks title, plate, legend on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#111111,#f1efe9);--soft:light-dark(#5d5b55,#a8a59c);--line:light-dark(#dedbd2,#2e2d2a);--panel:light-dark(#f6f4ee,#1a1a19);--gold:#ffc800;--red:#ff3b30;--on-gold:#111}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Onest,sans-serif;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6.2vw,76px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,46px);font-weight:800}
+h3{font-size:clamp(19px,1.8vw,23px);font-weight:600}
+p{margin:0 0 .8em;max-width:66ch}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--red)}
+.band{padding-block:clamp(36px,5vw,80px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(12px,2vw,24px)}
+.gold{background:var(--gold);color:var(--on-gold)}
+.gold a{color:var(--on-gold)}
+.panel{background:var(--panel)}
+.rule{border-top:6px solid var(--ink);padding-top:18px}
+.gold .rule{border-color:var(--on-gold)}
+.lead{font-size:clamp(18px,1.7vw,21px);line-height:1.5}
+.small{font-size:14px;color:var(--soft)}
+.gold .small{color:#3d3a2c}
+/* nav */
+nav{position:relative;z-index:5;background:var(--ink);color:var(--bg)}
+nav .wrap{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:none}
+nav a{flex:none;text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:999px}
+nav a:hover,nav a:focus-visible{background:var(--gold);color:#111;outline:none}
+nav .lang{margin-left:auto;display:flex;gap:2px;flex:none}
+nav .lang a[aria-current]{background:var(--bg);color:var(--ink)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+/* hero */
+.hero h1{grid-column:1/-1;margin-bottom:22px}
+.hero .lead{grid-column:1/8}
+.hero .meta{grid-column:9/-1;align-self:end;font-size:14px}
+.plate{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,330px) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center;margin-top:clamp(28px,4vw,48px)}
+.plate svg{width:100%;height:auto;display:block;filter:drop-shadow(10px 12px 0 rgba(0,0,0,.18))}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.legend li{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:10px;border-radius:10px;cursor:default;transition:background .15s}
+.legend li.on,.legend li:hover{background:rgba(255,255,255,.55)}
+.legend b{display:block;font-family:Unbounded,sans-serif;font-size:14px;font-weight:600;margin-bottom:2px}
+.legend span{font-size:14.5px;line-height:1.45}
+.pin{width:30px;height:30px;border-radius:50%;background:#111;color:var(--gold);display:grid;place-items:center;font:600 13px Unbounded,sans-serif}
+svg .part{transition:opacity .2s}
+svg.focus .part{opacity:.25}
+svg.focus .part.on{opacity:1}
+@media(max-width:900px){.plate{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.plate .phone{grid-column:1/-1;grid-row:1;max-width:330px;margin:0 auto}}
+@media(max-width:600px){.plate{grid-template-columns:minmax(0,1fr)}.hero .lead,.hero .meta{grid-column:1/-1}.hero .meta{margin-top:12px}}
+/* chapter heads */
+.chap{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(12px,2vw,24px);margin-bottom:clamp(24px,3vw,40px)}
+.chap .num{grid-column:1/3;font:800 clamp(64px,9vw,132px)/.8 Unbounded,sans-serif;letter-spacing:-.04em}
+.chap .ttl{grid-column:3/-1}
+.chap .ttl p{margin-top:14px}
+@media(max-width:600px){.chap .num,.chap .ttl{grid-column:1/-1}.chap .num{margin-bottom:12px}}
+/* plan */
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
+.day{background:var(--bg);padding:16px 14px 18px;display:flex;flex-direction:column;gap:8px;min-height:210px}
+.day .d{font:800 34px/1 Unbounded,sans-serif}
+.day h3{font-size:15px}
+.day p{font-size:14px;line-height:1.45;margin:0;flex:1}
+.day.hands{background:var(--gold);color:#111}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;cursor:pointer;min-height:44px}
+.chk input{appearance:none;width:22px;height:22px;border:2px solid currentColor;border-radius:6px;margin:0;display:grid;place-items:center;cursor:pointer;flex:none}
+.chk input:checked{background:var(--ink);border-color:var(--ink)}
+.chk input:checked::after{content:"";width:10px;height:6px;border:solid var(--bg);border-width:0 0 3px 3px;transform:translateY(-1px) rotate(-45deg)}
+.day.hands .chk input:checked{background:#111;border-color:#111}
+.day.hands .chk input:checked::after{border-color:var(--gold)}
+.chk input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.prog{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;margin-top:22px}
+.bar{height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red);border-radius:inherit;transition:width .5s cubic-bezier(.3,1.4,.5,1)}
+.prog b{font:600 15px Unbounded,sans-serif;white-space:nowrap}
+@media(max-width:1000px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}.day{min-height:0}.day:last-child{grid-column:1/-1}}
+/* basics */
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,48px)}
+.diff{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--line);border:2px solid var(--line);margin:28px 0 48px}
+.diff div{background:var(--bg);padding:18px 16px}
+.diff h3{font-size:16px;margin-bottom:8px}
+.diff p{font-size:14.5px;line-height:1.5;margin:0}
+.quad{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));grid-template-rows:auto repeat(2,minmax(0,1fr));gap:2px;background:#111;border:2px solid #111;max-width:900px}
+.quad>*{background:var(--bg);padding:16px}
+.quad .ax{background:#111;color:var(--gold);font:600 13px Unbounded,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
+.quad .cell h3{font-size:17px;margin-bottom:6px}
+.quad .cell p{font-size:14.5px;margin:0 0 6px;line-height:1.45}
+.quad .cell .ex{font-size:13.5px;color:var(--soft)}
+.roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,24px);margin-top:16px}
+.roles div{border-top:3px solid var(--ink);padding-top:12px}
+.roles h3{font-size:15px;margin-bottom:6px}
+.roles p{font-size:14.5px;margin:0;line-height:1.5}
+.pipe{display:flex;flex-wrap:wrap;gap:0;margin:20px 0 0;padding:0;list-style:none;counter-reset:s}
+.pipe li{flex:1 1 140px;position:relative;padding:14px 18px 14px 14px;background:#111;color:var(--gold);font-size:14px;line-height:1.35;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%)}
+.pipe li:first-child{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.pipe li b{display:block;color:#fff;font:600 13px Unbounded,sans-serif;margin-bottom:3px}
+.pipe li:nth-child(even){background:#2a2a28}
+@media(max-width:800px){.cols2,.roles{grid-template-columns:minmax(0,1fr)}.diff{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.diff{grid-template-columns:minmax(0,1fr)}.quad{grid-template-columns:minmax(0,1fr)}.quad .ax{display:none}}
+/* glossary */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chips button{font:500 14px Onest,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips button:focus-visible,.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.search{font:16px Onest,sans-serif;min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);width:min(100%,280px)}
+.pats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
+.pat{background:var(--bg);padding:16px 16px 18px;display:flex;flex-direction:column;gap:6px}
+.pat .c{font-size:12.5px;font-weight:700;color:var(--red)}
+.pat h3{font-size:16px}
+.pat .ua{font-size:14px;color:var(--soft);margin-top:-2px}
+.pat p{font-size:14.5px;line-height:1.5;margin:0}
+.pat .ex{font-size:13.5px;margin-top:auto;padding-top:6px}
+.pat .ex b{font-weight:700}
+.pat.demo{background:var(--gold);color:#111;grid-column:span 2}
+.pat.demo .c{color:#111}
+.pat.demo .ua{color:#3d3a2c}
+.juice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:8px}
+.juice>div{background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;overflow:hidden;color:#111}
+.juice small{font-size:13px;color:#555}
+.coins{font:800 22px Unbounded,sans-serif;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.coins i{width:20px;height:20px;border-radius:50%;background:var(--gold);border:3px solid #111;display:inline-block}
+.btn{font:700 15px Unbounded,sans-serif;min-height:48px;padding:0 22px;border:0;border-radius:12px;cursor:pointer}
+.btn.flat{background:#d9d6cc;color:#111}
+.btn.jj{background:#3ccf5a;color:#fff;box-shadow:0 5px 0 #1f8a37;text-shadow:0 2px 0 #1f8a37;transition:transform .08s}
+.btn.jj:active{transform:translateY(4px);box-shadow:0 1px 0 #1f8a37}
+.fly{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--gold);border:3px solid #111;pointer-events:none}
+.pop{animation:pop .35s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{40%{transform:scale(1.35)}}
+@media(max-width:900px){.pats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pats{grid-template-columns:minmax(0,1fr)}.pat.demo{grid-column:auto}.juice{grid-template-columns:minmax(0,1fr)}}
+/* games */
+.genre{margin:48px 0 18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 18px}
+.genre h3{font-size:clamp(20px,2.2vw,26px)}
+.genre span{font-size:14px;color:var(--soft)}
+.card{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(14px,2vw,28px);row-gap:20px;border-top:6px solid var(--ink);padding:24px 0 40px}
+.cover{grid-column:1/4;aspect-ratio:3/4;border-radius:4px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative;overflow:hidden}
+.cover .t{font:800 clamp(22px,2.4vw,30px)/1 Unbounded,sans-serif;letter-spacing:-.02em;position:relative}
+.cover .s{font-size:13px;font-weight:500;position:relative;opacity:.9}
+.cover svg{position:absolute;inset:0;width:100%;height:100%}
+.info{grid-column:4/8}
+.info h3{font-size:clamp(24px,2.6vw,34px);font-weight:800;margin-bottom:10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.tags span{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.tags span.hot{background:var(--red);color:#fff;border-color:var(--red)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0 0 14px;font-size:14.5px}
+dt{color:var(--soft)}
+dd{margin:0}
+.why{font-size:15.5px}
+.scheme{grid-column:8/-1;background:var(--panel);border-radius:4px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.scheme svg{width:100%;height:auto;display:block}
+.scheme .cap{font-size:13.5px;color:var(--soft)}
+.look{grid-column:4/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;margin:0;padding:0;list-style:none;counter-reset:l}
+.look li{counter-increment:l;display:grid;grid-template-columns:30px 1fr;gap:10px;font-size:15px;line-height:1.5}
+.look li::before{content:counter(l);width:26px;height:26px;border-radius:50%;background:var(--gold);color:#111;display:grid;place-items:center;font:600 12px Unbounded,sans-serif;margin-top:1px}
+.links{grid-column:1/4;display:flex;flex-direction:column;gap:2px;font-size:14.5px;align-self:start}
+.links a{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.links a::after{content:"↗";color:var(--red)}
+.links .small{padding-top:8px}
+.marks{grid-column:4/-1;display:flex;flex-wrap:wrap;gap:4px 24px;border-top:1px solid var(--line);padding-top:6px}
+.todo{display:flex;flex-wrap:wrap;gap:8px}
+.todo span{font-size:14px;padding:8px 14px;border:1.5px dashed var(--line);border-radius:99px;color:var(--soft)}
+@media(max-width:900px){.cover{grid-column:1/5}.info{grid-column:5/-1}.scheme{grid-column:1/-1}.look,.marks{grid-column:1/-1}.links{grid-column:1/-1;order:9}}
+@media(max-width:600px){.cover{grid-column:1/-1;aspect-ratio:16/9}.info{grid-column:1/-1}.look{grid-template-columns:minmax(0,1fr)}}
+/* later chapters */
+.outline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,32px)}
+.outline section{border-top:3px solid var(--ink);padding-top:14px}
+.outline ul{margin:8px 0 0;padding-left:1.1em;font-size:15px}
+.outline li{margin-bottom:4px}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:#111;border:2px solid #111}
+.res a{background:var(--gold);color:#111;padding:18px 16px 20px;text-decoration:none;display:flex;flex-direction:column;gap:6px}
+.res a:hover{background:#fff}
+.res b{font:600 16px Unbounded,sans-serif}
+.res span{font-size:14.5px;line-height:1.45}
+.res em{font-style:normal;font-size:12.5px;font-weight:700;margin-top:auto;padding-top:6px}
+@media(max-width:900px){.outline,.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.outline,.res{grid-template-columns:minmax(0,1fr)}}
+/* craft */
+.craft{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
+.cr{background:var(--bg);display:flex;flex-direction:column}
+.cr figure{margin:0;background:var(--gold);color:#111;padding:14px 16px;aspect-ratio:200/110}
+.cr figure svg{width:100%;height:100%;display:block}
+.cr div{padding:14px 16px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cr h3{font-size:17px}
+.cr .ua{font-size:14px;color:var(--soft);margin-top:-2px}
+.cr p{font-size:14.5px;line-height:1.5;margin:0}
+.cr .tip{margin-top:auto;padding-top:8px;font-size:14px;border-top:1px solid var(--line)}
+.cr .tip b{color:var(--red)}
+@media(max-width:900px){.craft{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.craft{grid-template-columns:minmax(0,1fr)}}
+/* interview + ai */
+.sub{font-size:clamp(20px,2vw,24px);margin:56px 0 16px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:#111;border:2px solid #111;counter-reset:st}
+.steps li{counter-increment:st;background:var(--bg);padding:16px 14px 20px;display:flex;flex-direction:column;gap:8px}
+.steps li::before{content:counter(st);font:800 44px/1 Unbounded,sans-serif;color:var(--red)}
+.steps b{font:600 16px Unbounded,sans-serif}
+.steps span{font-size:14.5px;line-height:1.5}
+.example{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(16px,3vw,40px);margin-top:28px;align-items:start}
+blockquote{margin:0;font-size:clamp(17px,1.6vw,20px);line-height:1.55;padding:22px 24px;background:var(--gold);color:#111;border-radius:4px}
+blockquote.quiet{background:var(--bg);color:var(--ink);border-left:6px solid var(--gold);border-radius:0;font-size:17px}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(16px,3vw,40px)}
+.qa details{border-top:2px solid var(--ink);padding:4px 0}
+.qa summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:1fr 28px;gap:12px;align-items:center;min-height:56px;font-weight:700;font-size:16px}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";font:600 22px Unbounded,sans-serif;text-align:center;transition:transform .2s}
+.qa details[open] summary::after{transform:rotate(45deg);color:var(--red)}
+.qa summary span{font-weight:400;color:var(--soft);font-size:14px;display:block}
+.qa details p{font-size:15px;margin:0 0 12px}
+.qa summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font:600 13px Unbounded,sans-serif;padding:10px 12px;border-bottom:2px solid var(--ink)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.phr td:first-child{font-weight:600;width:52%}
+.gloss{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
+.gloss div{background:var(--bg);padding:12px 14px}
+.gloss b{display:block;font-size:15px}
+.gloss span{font-size:14px;color:var(--soft);line-height:1.45}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ticks li{position:relative;padding-left:30px;font-size:15.5px}
+.ticks li::before{content:"";position:absolute;left:0;top:6px;width:16px;height:9px;border:solid #1f9a45;border-width:0 0 3px 3px;transform:rotate(-45deg)}
+.ticks.no li::before{width:16px;height:3px;border:0;background:var(--red);transform:none;top:11px}
+.tools{grid-template-columns:max-content 1fr;font-size:15px;gap:10px 18px}
+.tools dt{font-weight:700;color:var(--ink)}
+@media(max-width:1000px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li:last-child{grid-column:1/-1}.gloss{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.example,.qa{grid-template-columns:minmax(0,1fr)}.tools{grid-template-columns:minmax(0,1fr)}.tools dd{margin-bottom:6px}}
+@media(max-width:460px){.steps,.gloss{grid-template-columns:minmax(0,1fr)}}
+footer{padding:28px max(5vw,16px) 40px;font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Розділи"><div class="wrap">
+<a href="#plan">0 · План</a><a href="#basics">1 · Основи</a><a href="#patterns">2 · Патерни</a><a href="#craft">3 · Ремесло</a><a href="#games">4 · Ігри</a><a href="#interview">5 · Співбесіда</a><a href="#ai">6 · AI</a><a href="#resources">7 · Ресурси</a>
+<span class="lang" aria-label="Мова"><a href="index.html" aria-current="page">UA</a><a href="ru.html" lang="ru">RU</a></span>
+</div></nav>
+
+<header class="band gold hero"><div class="wrap">
+<div class="grid">
+<h1>Ігровий UI за&nbsp;тиждень</h1>
+<p class="lead">Короткий і щільний курс для Іруні — дизайнера з великим досвідом, який приходить у геймдев. Сім днів: як влаштований інтерфейс гри, як він називається, і 31 гра, на якій усе це видно.</p>
+<p class="meta small">Mobile F2P — основний фокус, PC, консолі й інді — для смаку. Терміни англійською, як їх кажуть у студіях. Позначки «подивилась» і «пограла» зберігаються в цьому браузері.</p>
+</div>
+<div class="plate">
+<ol class="legend" id="legL">
+<li data-p="1"><i class="pin">1</i><div><b>Валюти</b><span>Soft (монети) і hard (кристали). Плюсик поруч — короткий шлях у магазин.</span></div></li>
+<li data-p="2"><i class="pin">2</i><div><b>Профіль і прогрес</b><span>Аватар, рівень гравця, смуга досвіду. Постійне «ти росте».</span></div></li>
+<li data-p="3"><i class="pin">3</i><div><b>Івенти з таймерами</b><span>Обмежені за часом активності. Таймер створює терміновість.</span></div></li>
+<li data-p="4"><i class="pin">4</i><div><b>Оффер</b><span>Пропозиція зі знижкою і відліком. Головний монетизаційний вхід лобі.</span></div></li>
+</ol>
+<div class="phone">
+<svg id="anat" viewBox="0 0 300 600" role="img" aria-label="Схема головного екрана мобільної гри з пронумерованими частинами інтерфейсу">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ff"/><stop offset="1" stop-color="#d9f1ff"/></linearGradient></defs>
+<rect x="4" y="4" width="292" height="592" rx="38" fill="#111"/>
+<rect x="14" y="14" width="272" height="572" rx="30" fill="url(#sky)"/>
+<g class="part" data-p="0">
+<ellipse cx="150" cy="420" rx="190" ry="70" fill="#6cc46a"/><ellipse cx="150" cy="430" rx="150" ry="46" fill="#58ad57"/>
+<rect x="110" y="250" width="80" height="150" fill="#f2e6cf"/><rect x="110" y="250" width="22" height="150" fill="#dcccad"/>
+<polygon points="100,252 150,196 200,252" fill="#e2524a"/><polygon points="150,196 200,252 150,252" fill="#bd3d36"/>
+<rect x="76" y="300" width="38" height="100" fill="#f2e6cf"/><polygon points="70,302 95,268 120,302" fill="#e2524a"/>
+<rect x="186" y="300" width="38" height="100" fill="#e8dbc0"/><polygon points="180,302 205,268 230,302" fill="#bd3d36"/>
+<rect x="138" y="350" width="24" height="50" rx="12" fill="#7a5233"/>
+<circle cx="60" cy="140" r="16" fill="#fff" opacity=".8"/><circle cx="78" cy="136" r="20" fill="#fff" opacity=".8"/><circle cx="230" cy="190" r="14" fill="#fff" opacity=".7"/><circle cx="246" cy="186" r="18" fill="#fff" opacity=".7"/>
+</g>
+<g class="part" data-p="2"><circle cx="44" cy="52" r="20" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="44" cy="47" r="7" fill="#111"/><path d="M31 63a13 10 0 0 1 26 0" fill="#111"/><rect x="70" y="56" width="62" height="10" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><rect x="72" y="58" width="36" height="6" rx="3" fill="#3ccf5a"/><text x="70" y="49" font-family="Unbounded,sans-serif" font-size="11" font-weight="600" fill="#111">LV 27</text></g>
+<g class="part" data-p="1"><rect x="150" y="38" width="64" height="24" rx="12" fill="#111" opacity=".85"/><circle cx="160" cy="50" r="9" fill="#ffc800" stroke="#fff" stroke-width="2"/><text x="173" y="54" font-family="Onest,sans-serif" font-size="11" font-weight="700" fill="#fff">1 240</text><rect x="222" y="38" width="58" height="24" rx="12" fill="#111" opacity=".85"/><path d="M232 41l7 9-7 9-7-9z" fill="#d96bff" stroke="#fff" stroke-width="1.5"/><text x="244" y="54" font-family="Onest,sans-serif" font-size="11" font-weight="700" fill="#fff">85</text><circle cx="274" cy="50" r="7" fill="#3ccf5a"/><path d="M274 46v8M270 50h8" stroke="#fff" stroke-width="2"/></g>
+<g class="part" data-p="3"><rect x="22" y="96" width="46" height="46" rx="12" fill="#ff8a2a" stroke="#fff" stroke-width="3"/><path d="M45 106l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#fff"/><rect x="22" y="142" width="46" height="14" rx="7" fill="#111"/><text x="45" y="153" text-anchor="middle" font-family="Onest,sans-serif" font-size="9" font-weight="700" fill="#fff">2д 4г</text><rect x="22" y="166" width="46" height="46" rx="12" fill="#5b7cff" stroke="#fff" stroke-width="3"/><rect x="34" y="178" width="22" height="22" rx="4" fill="#fff"/><rect x="22" y="212" width="46" height="14" rx="7" fill="#111"/><text x="45" y="223" text-anchor="middle" font-family="Onest,sans-serif" font-size="9" font-weight="700" fill="#fff">11:42</text></g>
+<g class="part" data-p="4"><rect x="226" y="96" width="52" height="58" rx="12" fill="#ff3b30" stroke="#fff" stroke-width="3"/><text x="252" y="122" text-anchor="middle" font-family="Unbounded,sans-serif" font-size="13" font-weight="800" fill="#fff">-50%</text><text x="252" y="140" text-anchor="middle" font-family="Onest,sans-serif" font-size="9" font-weight="700" fill="#fff">ОФЕР</text><rect x="226" y="156" width="52" height="14" rx="7" fill="#111"/><text x="252" y="167" text-anchor="middle" font-family="Onest,sans-serif" font-size="9" font-weight="700" fill="#fff">03:12:09</text></g>
+<g class="part" data-p="5"><rect x="70" y="462" width="160" height="56" rx="16" fill="#1f8a37"/><rect x="70" y="456" width="160" height="56" rx="16" fill="#3ccf5a" stroke="#111" stroke-width="3"/><text x="150" y="483" text-anchor="middle" font-family="Unbounded,sans-serif" font-size="17" font-weight="800" fill="#fff" stroke="#1f8a37" stroke-width="3" paint-order="stroke">ГРАТИ</text><text x="150" y="501" text-anchor="middle" font-family="Onest,sans-serif" font-size="10" font-weight="700" fill="#fff">Рівень 214</text></g>
+<g class="part" data-p="6"><rect x="14" y="532" width="272" height="54" fill="#111" opacity=".9"/><g fill="#8a8880"><rect x="36" y="546" width="24" height="24" rx="6"/><rect x="88" y="546" width="24" height="24" rx="6"/><rect x="188" y="546" width="24" height="24" rx="6"/><rect x="240" y="546" width="24" height="24" rx="6"/></g><rect x="134" y="540" width="32" height="32" rx="8" fill="#ffc800"/><circle cx="62" cy="546" r="7" fill="#ff3b30" stroke="#111" stroke-width="2"/><text x="62" y="549.5" text-anchor="middle" font-family="Onest,sans-serif" font-size="8" font-weight="700" fill="#fff">3</text></g>
+<g font-family="Unbounded,sans-serif" font-size="11" font-weight="600">
+<g data-pin="1"><circle cx="214" cy="30" r="11" fill="#111"/><text x="214" y="34" text-anchor="middle" fill="#ffc800">1</text></g>
+<g data-pin="2"><circle cx="24" cy="30" r="11" fill="#111"/><text x="24" y="34" text-anchor="middle" fill="#ffc800">2</text></g>
+<g data-pin="3"><circle cx="80" cy="104" r="11" fill="#111"/><text x="80" y="108" text-anchor="middle" fill="#ffc800">3</text></g>
+<g data-pin="4"><circle cx="218" cy="182" r="11" fill="#111"/><text x="218" y="186" text-anchor="middle" fill="#ffc800">4</text></g>
+<g data-pin="5"><circle cx="244" cy="450" r="11" fill="#111"/><text x="244" y="454" text-anchor="middle" fill="#ffc800">5</text></g>
+<g data-pin="6"><circle cx="150" cy="526" r="11" fill="#111"/><text x="150" y="530" text-anchor="middle" fill="#ffc800">6</text></g>
+<g data-pin="7"><circle cx="40" cy="380" r="11" fill="#111"/><text x="40" y="384" text-anchor="middle" fill="#ffc800">7</text></g>
+</g>
+</svg>
+</div>
+<ol class="legend" id="legR" start="5">
+<li data-p="5"><i class="pin">5</i><div><b>Головна дія (CTA)</b><span>Одна найбільша кнопка на екрані. Номер рівня на ній — і мета, і обіцянка.</span></div></li>
+<li data-p="6"><i class="pin">6</i><div><b>Таб-бар і бейджі</b><span>Магазин, команда, колекція. Червона крапка з числом кличе зайти.</span></div></li>
+<li data-p="0"><i class="pin">7</i><div><b>Мета-шар</b><span>Замок, місто, кімната, які гравець відбудовує за зірки. Сенс проходити рівні.</span></div></li>
+<li class="small" style="display:block;padding:10px">Наведіть на пункт, щоб підсвітити частину екрана. Узагальнена схема лобі казуальної гри, а не копія конкретного проєкту.</li>
+</ol>
+</div>
+</div></header>
+
+<section class="band" id="plan"><div class="wrap">
+<div class="chap"><div class="num">0</div><div class="ttl"><h2>Сім днів, від слів до рук</h2><p class="lead">Перші п’ять днів — дивитись і називати. Останні два — грати самій. Щодня приблизно півтори години. Галочки зберігаються, смуга внизу показує загальний прогрес разом з іграми.</p></div></div>
+<div class="days" id="days"></div>
+<div class="prog"><span class="small">Прогрес курсу</span><div class="bar"><i id="barfill"></i></div><b id="barnum">0%</b></div>
+<p class="small" style="margin-top:10px">Галочки зберігаються в цьому браузері: на телефоні й комп’ютері прогрес окремий.</p>
+</div></section>
+
+<section class="band panel" id="basics"><div class="wrap">
+<div class="chap"><div class="num">1</div><div class="ttl"><h2>Що таке UI/UX у грі і чим він не книжка</h2><p class="lead">Композиція, типографіка, ієрархія, колір — усе це переходить з книжкової графіки повністю. Змінюється інше: на сторінку дивляться, а в гру грають. Інтерфейс тут працює в русі, відповідає на кожен дотик і продає.</p></div></div>
+<div class="diff">
+<div><h3>Читається за пів секунди</h3><p>HUD (heads-up display, інтерфейс поверх ігрового світу) читають периферійним зором посеред бою. Форма і колір важать більше за текст.</p></div>
+<div><h3>Відповідає на кожну дію</h3><p>Натискання, покупка, перемога мають бути відчутні: звук, рух, частинки. Це називають juice, «соковитість».</p></div>
+<div><h3>Має стан і економіку</h3><p>Валюти, енергія, таймери, кількість ходів. Майже кожне число на екрані — частина ігрового балансу.</p></div>
+<div><h3>Заробляє</h3><p>У F2P (free-to-play, безкоштовна гра з покупками) магазин, оффери і battle pass — частина UI. Дизайнер відповідає і за красу, і за конверсію.</p></div>
+<div><h3>Утримує</h3><p>Retention (утримання гравців) будують щоденні нагороди, квести, івенти. Інтерфейс постійно дає привід повернутись завтра.</p></div>
+<div><h3>Вчить сам себе</h3><p>FTUE (first-time user experience, перші хвилини гри) пояснює правила без інструкції: рука-підказка, підсвітка, блокування зайвого.</p></div>
+<div><h3>Живе на різних екранах</h3><p>Від iPhone SE до планшета і ТВ. Safe area (безпечна зона), thumb zone (зона великого пальця), навігація геймпадом.</p></div>
+<div><h3>Розтягується мовами</h3><p>Німецький текст на третину довший за англійський. Кнопки і плашки проєктують із запасом, з 9-slice (розтягуванням без спотворення кутів).</p></div>
+</div>
+<div class="cols2">
+<div>
+<h3 style="font-size:24px;margin-bottom:12px">Чотири типи ігрового UI</h3>
+<p>Класична схема з дослідження Фагерхольта і Лоренцона «Beyond the HUD» (2009). Два питання: чи існує елемент у світі гри, і чи знає про нього персонаж. На співбесіді цю таблицю впізнають усі.</p>
+<p class="small">Приклад: у Dead Space здоров’я героя видно як світну смугу на його скафандрі, тобто діегетично. Звичайних смуг на екрані там немає.</p>
+</div>
+<div class="quad">
+<div class="ax"></div><div class="ax">Персонаж бачить</div><div class="ax">Персонаж не бачить</div>
+<div class="ax">У світі гри</div>
+<div class="cell"><h3>Diegetic</h3><p>Частина світу: годинник на руці, мапа в руках, табло в кабіні.</p><span class="ex">Dead Space, Firewatch, Metro Exodus</span></div>
+<div class="cell"><h3>Spatial</h3><p>Стоїть у 3D-просторі, але тільки для гравця: обводки, мітки над NPC.</p><span class="ex">Into the Breach, Splinter Cell: Conviction</span></div>
+<div class="ax">Поверх світу</div>
+<div class="cell"><h3>Meta</h3><p>На екрані, але є частиною вигадки: кров на «камері», тріщини скла.</p><span class="ex">Call of Duty, Metro (протигаз)</span></div>
+<div class="cell"><h3>Non-diegetic</h3><p>Класичний HUD і меню. 90% мобільного UI саме такий.</p><span class="ex">Royal Match, Clash Royale, Hades</span></div>
+</div>
+</div>
+<h3 style="font-size:24px;margin:56px 0 4px">Хто є хто в UI-команді</h3>
+<p class="small">На співбесіді варто чітко сказати, ким себе бачиш. Позиція «UI/UX Artist» зазвичай покриває перші два рядки.</p>
+<div class="roles">
+<div><h3>UI Artist</h3><p>Стиль: кнопки, рамки, іконки, плашки, шрифти. Збирає UI-кіт і атласи спрайтів.</p></div>
+<div><h3>UX / UI Designer</h3><p>Логіка: флоу екранів, вайрфрейми, ієрархія, онбординг, тестування з гравцями.</p></div>
+<div><h3>UI Animator</h3><p>Рух: появи вікон, нагороди, частинки, juice. Часто в Spine чи After Effects.</p></div>
+<div><h3>Technical UI</h3><p>Збирає екрани в рушії (Unity, Unreal), налаштовує адаптивність, атласи, продуктивність.</p></div>
+</div>
+<h3 style="font-size:24px;margin:56px 0 4px">Шлях одного вікна</h3>
+<p class="small">Від ідеї до гри. Підтвердження, що вона розуміє процес, часто важливіше за портфоліо.</p>
+<ol class="pipe">
+<li><b>Флоу</b>Звідки гравець приходить і куди йде</li>
+<li><b>Вайрфрейм</b>Сірі блоки, ієрархія, без стилю</li>
+<li><b>Мокап</b>Стиль, арт, реальний текст</li>
+<li><b>Прототип</b>Кліки і переходи у Figma</li>
+<li><b>UI-кіт</b>Компоненти, стани, 9-slice, експорт</li>
+<li><b>У рушії</b>Збірка, анімація, локалізація, QA</li>
+</ol>
+</div></section>
+
+<section class="band" id="patterns"><div class="wrap">
+<div class="chap"><div class="num">2</div><div class="ttl"><h2>Словник патернів</h2><p class="lead">Будівельні блоки, з яких складається майже кожна гра. Назва англійською, як кажуть у студії, переклад, навіщо це гравцю і де подивитись. Фільтр по групах і пошук.</p></div></div>
+<div class="chips" id="chips" role="group" aria-label="Групи патернів"></div>
+<div class="pats" id="pats"></div>
+</div></section>
+
+<section class="band panel" id="craft"><div class="wrap">
+<div class="chap"><div class="num">3</div><div class="ttl"><h2>Ремесло: як UI живе в рушії</h2><p class="lead">Те, що відрізняє ігрового UI-художника від дизайнера, який «малює гарні вікна». Ці слова звучать щодня, і саме на них перевіряють, чи людина вже працювала з ігровим UI. Кожен пункт з міні-схемою: що це, чому так, і що робити у Figma.</p></div></div>
+<div class="craft" id="craftg"></div>
+</div></section>
+
+<section class="band" id="games"><div class="wrap">
+<div class="chap"><div class="num">4</div><div class="ttl"><h2>Ігри, на яких усе видно</h2><p class="lead">Кожна картка — розворот: що за гра, чим вона важлива, схема ключового екрана і що саме на ньому розглядати. Схеми намальовані спрощено, справжні скріни — за посиланнями на бази UI.</p></div></div>
+<div id="glist"></div>
+</div></section>
+
+<section class="band panel" id="interview"><div class="wrap">
+<div class="chap"><div class="num">5</div><div class="ttl"><h2>Як говорити про UI на співбесіді</h2><p class="lead">На співбесіді майже завжди просять розібрати чийсь екран або власну роботу. Виграє не той, хто знає більше ігор, а той, хто розбирає системно і говорить мовою студії. Нижче шаблон, питання з підказками і готові фрази.</p></div></div>
+<h3 class="sub">Розбір будь-якого екрана за п’ять кроків</h3>
+<ol class="steps">
+<li><b>Мета</b><span>Навіщо цей екран гравцеві і навіщо бізнесу. «Гравець хоче продовжити рівень, студія хоче продати +5 ходів».</span></li>
+<li><b>Ієрархія</b><span>Що бачу першим, другим, третім. Примружтесь: що лишається видно? Головна дія має бути одна.</span></li>
+<li><b>Стани і фідбек</b><span>Звичайний, натиснутий, неактивний, заблокований, порожній, завантаження. Що відбувається після натискання.</span></li>
+<li><b>Контекст</b><span>Платформа і руки (зона пальця, геймпад), найменший екран, довгі мови, дальтонізм, гра на ходу.</span></li>
+<li><b>Що б змінила</b><span>Одна конкретна пропозиція і як її перевірити: A/B-тест, на яку метрику вона вплине.</span></li>
+</ol>
+<div class="example">
+<div><h3>Приклад відповіді</h3><p class="small">Вікно «ходи скінчились» у Royal Match. Так звучить розбір за шаблоном англійською, приблизно 40 секунд.</p></div>
+<blockquote lang="en">“The goal of this screen is simple: the player is one or two moves from winning, and the game offers five more moves for coins. The hierarchy is very clear: the remaining goals are shown first, so you see how close you are, then one big green button with the price. The ‘give up’ option is there, but it’s secondary. If I were to iterate, I’d test showing the exact number of tiles left in a larger size, because the closer the player feels, the higher the conversion. I’d measure it with an A/B test on the purchase rate of this offer.”</blockquote>
+</div>
+<h3 class="sub">Десять питань, які звучать найчастіше</h3>
+<div class="qa" id="qa"></div>
+<h3 class="sub">Фрази, з якими легко почати</h3>
+<div class="scroll"><table class="stack phr"><thead><tr><th>Англійською</th><th>Коли і навіщо</th></tr></thead><tbody id="phr"></tbody></table></div>
+<h3 class="sub">Словник студії</h3>
+<p class="small">Слова, які звучатимуть на співбесіді і в першому тижні роботи. Терміни з глави 2 тут не повторюються.</p>
+<div class="gloss" id="gloss"></div>
+</div></section>
+
+<section class="band" id="ai"><div class="wrap">
+<div class="chap"><div class="num">6</div><div class="ttl"><h2>AI в ігровому UI</h2><p class="lead">У 2026 році AI вже в пайплайні більшості студій, але його бояться за юридичні ризики і непослідовний стиль. Сильна позиція звучить так: AI дає ширину, а смак, система і фінальна якість лишаються за художником.</p></div></div>
+<div class="cols2">
+<div>
+<h3 class="sub" style="margin-top:0">Де AI справді допомагає</h3>
+<ul class="ticks">
+<li><b>Мудборди і ранні концепти.</b> За годину 50 напрямків стилю замість п’яти, щоб обговорити з командою до першого макета.</li>
+<li><b>Варіації в одному стилі.</b> Набори іконок, рамок, фонів для івентів. Студії тренують модель на власному арті, щоб стиль не «плив».</li>
+<li><b>Рутина.</b> Видалення фону, апскейл, розширення кадру, чистка артефактів.</li>
+<li><b>Плейсхолдери.</b> Тимчасовий арт, щоб розробка не чекала фінальних картинок.</li>
+<li><b>Тексти і локалізація.</b> Варіанти підписів, перевірка довжини рядків різними мовами.</li>
+<li><b>Від макета до коду.</b> Плагіни Figma, генерація прототипів, перенесення макетів у рушій.</li>
+</ul>
+</div>
+<div>
+<h3 class="sub" style="margin-top:0">Де не допомагає</h3>
+<ul class="ticks no">
+<li><b>Система.</b> 200 екранів з однією логікою кнопок, відступів і станів AI сам не тримає. Це робота дизайнера.</li>
+<li><b>Точність.</b> 9-slice, піксельна сітка, читабельні цифри на 40 px — тільки руками.</li>
+<li><b>Текст у картинках.</b> Генератори досі помиляються в літерах, а текст у грі все одно має бути окремим шаром.</li>
+<li><b>Права.</b> Багато студій і видавців забороняють згенерований арт у фіналі або вимагають чистих даних для навчання. Знати правила студії обов’язково.</li>
+</ul>
+</div>
+</div>
+<h3 class="sub">Її пайплайн, як його описати</h3>
+<ol class="pipe">
+<li><b>Бриф</b>Задача, референси з гри</li>
+<li><b>AI: ширина</b>Десятки варіантів стилю за годину</li>
+<li><b>Смак</b>Ручний відбір, композиція, кольори</li>
+<li><b>Figma: система</b>Компоненти, стани, сітки</li>
+<li><b>AI: масштаб</b>Варіації іконок і фонів у стилі</li>
+<li><b>Руки: фініш</b>Доведення, експорт у рушій</li>
+</ol>
+<div class="cols2" style="margin-top:40px">
+<div>
+<h3 class="sub" style="margin-top:0">Інструменти, які варто знати на слух</h3>
+<dl class="tools">
+<dt>Midjourney</dt><dd>концепти і мудборди, найсильніша естетика</dd>
+<dt>Scenario, Layer AI</dt><dd>платформи саме для ігрових студій: навчання на власному стилі, ассети серіями</dd>
+<dt>Adobe Firefly</dt><dd>генерація в Photoshop, навчена на ліцензованих даних, тому юридично спокійніша</dd>
+<dt>Stable Diffusion, ComfyUI</dt><dd>локальна генерація з повним контролем: свої моделі, ControlNet, пакетна обробка</dd>
+<dt>Figma AI</dt><dd>прототипи з тексту, перейменування шарів, підбір контенту</dd>
+<dt>Claude, ChatGPT</dt><dd>тексти, документація UI-кіта, автоматизація експорту, скрипти для рушія</dd>
+</dl>
+</div>
+<div>
+<h3 class="sub" style="margin-top:0">Як відповісти на «чи не замінить вас AI»</h3>
+<blockquote lang="en" class="quiet">“I use AI the way a lead uses a junior team: to explore wide and fast. But the decisions — what fits the game, what reads on a small screen, what holds together across two hundred screens — are design decisions. Everything that ships goes through my hands and follows the studio’s rules on AI content.”</blockquote>
+<p class="small">Терміни, які можуть прозвучати: prompt (запит), seed (зерно випадковості, щоб повторити результат), LoRA (міні-модель, навчена на конкретному стилі), inpainting (перемалювати частину картинки), ControlNet (керувати композицією ескізом чи позою).</p>
+</div>
+</div>
+</div></section>
+
+<section class="band gold" id="resources"><div class="wrap">
+<div class="chap"><div class="num">7</div><div class="ttl"><h2>Де дивитись далі</h2><p class="lead">Професійні бази і матеріали, якими користуються UI-дизайнери в студіях. Перші дві варто відкрити вже сьогодні.</p></div></div>
+<div class="res" id="res"></div>
+</div></section>
+
+<footer><div class="wrap">Навчальний посібник для особистого користування. Назви ігор належать їхнім власникам, схеми екранів спрощені й намальовані для пояснення.</div></footer>
+
+
+<script>
+/* game cards: schemes are simplified one-ink drawings; pins match the numbered "look" list */
+{
+const pin=(n,x,y)=>`<g font-family="Unbounded,sans-serif" font-size="11" font-weight="600"><circle cx="${x}" cy="${y}" r="11" fill="#ffc800" stroke="#111" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" fill="#111">${n}</text></g>`;
+const S='fill="none" stroke="currentColor" stroke-width="2"';
+const grid=(x0,y0,c,r,s)=>{let o='';for(let j=0;j<r;j++)for(let i=0;i<c;i++){const k=(i*7+j*3)%5;o+=k===0?`<circle cx="${x0+i*s+s/2}" cy="${y0+j*s+s/2}" r="${s*.32}" ${S}/>`:k===1?`<rect x="${x0+i*s+s*.2}" y="${y0+j*s+s*.2}" width="${s*.6}" height="${s*.6}" rx="3" ${S}/>`:k===2?`<path d="M${x0+i*s+s/2} ${y0+j*s+s*.15}l${s*.34} ${s*.62}h-${s*.68}z" ${S}/>`:k===3?`<path d="M${x0+i*s+s/2} ${y0+j*s+s*.15}l${s*.32} ${s*.35}-${s*.32} ${s*.35}-${s*.32}-${s*.35}z" ${S}/>`:`<circle cx="${x0+i*s+s/2}" cy="${y0+j*s+s/2}" r="${s*.3}" fill="currentColor" opacity=".18"/>`}return o};
+const rm=`<svg viewBox="0 0 240 400" style="max-height:430px;color:var(--ink)" role="img" aria-label="Схема екрана рівня Royal Match">
+<rect x="6" y="6" width="228" height="388" rx="22" ${S}/>
+<rect x="18" y="20" width="86" height="56" rx="10" ${S}/><circle cx="40" cy="48" r="12" ${S}/><circle cx="76" cy="48" r="12" ${S}/><text x="40" y="72" text-anchor="middle" font-size="9" fill="currentColor">12</text><text x="76" y="72" text-anchor="middle" font-size="9" fill="currentColor">8</text>
+<rect x="112" y="16" width="56" height="64" rx="12" fill="#ffc800" stroke="#111" stroke-width="2"/><text x="140" y="56" text-anchor="middle" font-family="Unbounded,sans-serif" font-size="22" font-weight="800" fill="#111">22</text><text x="140" y="72" text-anchor="middle" font-size="8" fill="#111">ходів</text>
+<circle cx="208" cy="40" r="12" ${S}/>
+${grid(22,98,7,8,28)}
+<rect x="22" y="98" width="196" height="224" rx="6" ${S} opacity=".5"/>
+<rect x="134" y="182" width="28" height="28" rx="6" fill="#ff3b30" opacity=".85"/><path d="M140 196h16M150 190l6 6-6 6" stroke="#fff" stroke-width="2.5" fill="none"/>
+<g>${[0,1,2,3].map(i=>`<circle cx="${48+i*48}" cy="358" r="18" ${S}/><circle cx="${62+i*48}" cy="344" r="8" fill="currentColor"/><text x="${62+i*48}" y="347" text-anchor="middle" font-size="9" font-weight="700" fill="var(--panel)">${[2,1,0,3][i]}</text>`).join('')}</g>
+${pin(1,172,14)}${pin(2,22,18)}${pin(3,22,340)}${pin(4,176,180)}</svg>`;
+const cr=`<svg viewBox="0 0 240 400" style="max-height:430px;color:var(--ink)" role="img" aria-label="Схема бою в Clash Royale">
+<rect x="6" y="6" width="228" height="388" rx="22" ${S}/>
+<rect x="16" y="16" width="208" height="270" rx="6" ${S} opacity=".5"/>
+<path d="M16 150h208" stroke="currentColor" stroke-width="10" opacity=".15"/><rect x="58" y="142" width="22" height="16" ${S}/><rect x="160" y="142" width="22" height="16" ${S}/>
+${[[50,50,24],[190,50,24],[120,30,30],[50,226,24],[190,226,24],[120,240,30]].map(([x,y,s],i)=>`<rect x="${x-s/2}" y="${y}" width="${s}" height="${s}" rx="4" ${S}/><rect x="${x-s/2}" y="${y-9}" width="${s}" height="5" rx="2" fill="${i<3?'#ff3b30':'#3a7bff'}"/>`).join('')}
+<rect x="172" y="20" width="48" height="18" rx="9" fill="currentColor" opacity=".85"/><text x="196" y="33" text-anchor="middle" font-size="10" font-weight="700" fill="var(--panel)">1:42</text>
+<rect x="18" y="300" width="28" height="36" rx="4" ${S} opacity=".6"/><text x="32" y="348" text-anchor="middle" font-size="8" fill="currentColor">далі</text>
+${[0,1,2,3].map(i=>`<rect x="${58+i*42}" y="296" width="36" height="48" rx="5" ${S}/><circle cx="${62+i*42}" cy="300" r="7" fill="#c24bff"/><text x="${62+i*42}" y="303" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">${[3,4,2,5][i]}</text>`).join('')}
+<rect x="18" y="360" width="204" height="18" rx="9" ${S}/>${[0,1,2,3,4,5].map(i=>`<rect x="${20+i*20}" y="362" width="18" height="14" rx="3" fill="#c24bff"/>`).join('')}<circle cx="22" cy="369" r="13" fill="#c24bff" stroke="#111" stroke-width="2"/><text x="22" y="373" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">6</text>
+${pin(1,226,369)}${pin(2,230,300)}${pin(3,82,20)}${pin(4,160,26)}</svg>`;
+const ms=`<svg viewBox="0 0 240 400" style="max-height:430px;color:var(--ink)" role="img" aria-label="Схема матчу в Marvel Snap">
+<rect x="6" y="6" width="228" height="388" rx="22" ${S}/>
+${[0,1,2].map(i=>`<g>${[0,1].map(r=>[0,1].map(c=>`<rect x="${20+i*70+c*30}" y="${44+r*34}" width="26" height="30" rx="3" ${S} opacity=".45"/>`).join('')).join('')}<rect x="${20+i*70}" y="128" width="60" height="76" rx="8" ${S}/><path d="M${28+i*70} 176h44M${28+i*70} 186h30" stroke="currentColor" stroke-width="2" opacity=".5"/><circle cx="${50+i*70}" cy="146" r="11" ${S} opacity=".5"/><circle cx="${50+i*70}" cy="124" r="11" fill="${i===1?'#ff3b30':'var(--panel)'}" stroke="currentColor" stroke-width="2"/><text x="${50+i*70}" y="128" text-anchor="middle" font-size="10" font-weight="800" fill="${i===1?'#fff':'currentColor'}">${[4,9,2][i]}</text><circle cx="${50+i*70}" cy="208" r="11" fill="${i!==1?'#ff8a2a':'var(--panel)'}" stroke="currentColor" stroke-width="2"/><text x="${50+i*70}" y="212" text-anchor="middle" font-size="10" font-weight="800" fill="${i!==1?'#fff':'currentColor'}">${[7,5,6][i]}</text>${[0,1].map(r=>[0,1].map(c=>`<rect x="${20+i*70+c*30}" y="${224+r*34}" width="26" height="30" rx="3" ${S}/>`).join('')).join('')}</g>`).join('')}
+<path d="M110 16l14 8v14l-14 8-14-8V24z" fill="#ffc800" stroke="#111" stroke-width="2"/><text x="110" y="35" text-anchor="middle" font-size="11" font-weight="800" fill="#111">2</text>
+${[0,1,2,3,4].map(i=>`<rect x="${56+i*26}" y="${314+Math.abs(i-2)*4}" width="30" height="40" rx="4" ${S} fill="var(--panel)" transform="rotate(${(i-2)*6} ${71+i*26} 360)"/>`).join('')}
+<circle cx="30" cy="356" r="18" fill="#3a7bff" stroke="#111" stroke-width="2"/><text x="30" y="361" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">3</text>
+<rect x="188" y="340" width="38" height="32" rx="8" ${S}/><text x="207" y="360" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">3/6</text>
+${pin(1,20,170)}${pin(2,140,116)}${pin(3,30,328)}${pin(4,140,18)}</svg>`;
+const bl=`<svg viewBox="0 0 400 240" style="color:var(--ink)" role="img" aria-label="Схема екрана руки в Balatro">
+<rect x="4" y="4" width="392" height="232" rx="10" ${S}/>
+<rect x="12" y="12" width="104" height="216" rx="6" ${S} opacity=".6"/><rect x="20" y="20" width="88" height="34" rx="4" ${S} opacity=".5"/><text x="64" y="42" text-anchor="middle" font-size="10" fill="currentColor">ціль 800</text>
+<rect x="20" y="64" width="88" height="20" rx="4" ${S}/><text x="64" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">560</text>
+<rect x="20" y="92" width="40" height="30" rx="4" fill="#3a7bff"/><text x="40" y="112" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">40</text><text x="64" y="112" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">×</text><rect x="68" y="92" width="40" height="30" rx="4" fill="#ff3b30"/><text x="88" y="112" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">4</text>
+${[0,1].map(i=>`<rect x="${20+i*46}" y="132" width="42" height="26" rx="4" ${S} opacity=".5"/>`).join('')}<rect x="20" y="166" width="88" height="22" rx="4" ${S} opacity=".5"/><text x="64" y="181" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">$12</text>
+${[0,1,2,3,4].map(i=>`<rect x="${132+i*40}" y="16" width="34" height="46" rx="4" ${S}/><circle cx="${149+i*40}" cy="36" r="8" ${S} opacity=".5"/>`).join('')}
+${[0,1].map(i=>`<rect x="${340+i*26}" y="16" width="22" height="32" rx="3" ${S} opacity=".5"/>`).join('')}
+${[0,1,2,3,4,5,6,7].map(i=>{const up=[1,2,4].includes(i);return `<rect x="${138+i*30}" y="${up?104:124}" width="34" height="48" rx="4" fill="var(--panel)" ${S}/><text x="${147+i*30}" y="${up?120:140}" font-size="10" font-weight="700" fill="${i%2?'#ff3b30':'currentColor'}">${['K','Q','Q','7','Q','3','A','9'][i]}</text>`}).join('')}
+<rect x="176" y="186" width="74" height="28" rx="6" fill="#3a7bff"/><text x="213" y="204" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">Зіграти</text><rect x="260" y="186" width="74" height="28" rx="6" fill="#ff3b30"/><text x="297" y="204" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">Скинути</text>
+<rect x="356" y="186" width="30" height="40" rx="4" ${S} opacity=".5"/>
+${pin(1,116,92)}${pin(2,126,14)}${pin(3,212,96)}${pin(4,170,186)}</svg>`;
+const cover={
+rm:`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M60 250l20-110 50 60 20-90 20 90 50-60 20 110z" fill="#ffc800" stroke="#7a5a00" stroke-width="6" opacity=".95"/><rect x="60" y="250" width="180" height="26" fill="#e0a800"/><circle cx="150" cy="110" r="12" fill="#ff3b30"/><circle cx="80" cy="140" r="9" fill="#5fd7ff"/><circle cx="220" cy="140" r="9" fill="#5fd7ff"/></svg>`,
+cr:`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="100" y="140" width="100" height="130" fill="#ffd34d"/><rect x="92" y="122" width="116" height="24" fill="#ffc800"/>${[0,1,2,3].map(i=>`<rect x="${92+i*32}" y="104" width="20" height="20" fill="#ffc800"/>`).join('')}<path d="M135 270v-40a15 15 0 0 1 30 0v40z" fill="#7a1a1d"/><path d="M40 330l110-60 110 60" stroke="#fff" stroke-width="10" fill="none" opacity=".3"/></svg>`,
+ms:`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${[0,1,2].map(i=>`<rect x="${90+i*30}" y="${120+i*14}" width="90" height="126" rx="8" fill="${['#ff3b30','#ffc800','#fff'][i]}" stroke="#111" stroke-width="4" transform="rotate(${-12+i*12} ${135+i*30} 200)"/>`).join('')}<path d="M150 60l30 17v34l-30 17-30-17V77z" fill="#ffc800" stroke="#111" stroke-width="4"/></svg>`,
+bl:`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="95" y="110" width="110" height="156" rx="10" fill="#fff" stroke="#111" stroke-width="5" transform="rotate(-8 150 188)"/><text x="150" y="215" text-anchor="middle" font-family="Unbounded,sans-serif" font-size="72" font-weight="800" fill="#ff3b30" transform="rotate(-8 150 188)">J</text><rect x="50" y="300" width="80" height="40" rx="6" fill="#3a7bff"/><text x="90" y="328" text-anchor="middle" font-family="Unbounded,sans-serif" font-size="20" font-weight="800" fill="#fff">40</text><text x="150" y="330" text-anchor="middle" font-family="Unbounded,sans-serif" font-size="22" font-weight="800" fill="#fff">×</text><rect x="170" y="300" width="80" height="40" rx="6" fill="#ff3b30"/><text x="210" y="328" text-anchor="middle" font-family="Unbounded,sans-serif" font-size="20" font-weight="800" fill="#fff">4</text></svg>`};
+/* helpers for the remaining schemes */
+const R=(x,y,w,h,rx=4,a=S)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" ${a}/>`;
+const C=(x,y,r,a=S)=>`<circle cx="${x}" cy="${y}" r="${r}" ${a}/>`;
+const T=(x,y,s,z=10,a='')=>`<text x="${x}" y="${y}" font-size="${z}" font-weight="700" fill="currentColor" text-anchor="middle" ${a}>${s}</text>`;
+const Y='fill="#ffc800" stroke="#111" stroke-width="2"',RD='fill="#ff3b30"',BL='fill="#3a7bff"',GR='fill="#3ccf5a"',DIM='fill="currentColor" opacity=".15"';
+const P=(lbl,body)=>`<svg viewBox="0 0 240 400" style="max-height:430px;color:var(--ink)" role="img" aria-label="${lbl}">${R(6,6,228,388,22)}${body}</svg>`;
+const L=(lbl,body)=>`<svg viewBox="0 0 400 240" style="color:var(--ink)" role="img" aria-label="${lbl}">${R(4,4,392,232,10)}${body}</svg>`;
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const X={};
+X.candy=P('Схема мапи рівнів Candy Crush Saga',`${R(18,18,70,22,11)}${C(30,29,8,RD)}${T(62,33,'5 · 12:40',9)}
+<path d="M120 370C40 340 40 290 120 270S200 200 120 180 40 110 120 90" ${S} stroke-dasharray="2 6" stroke-width="5" stroke-linecap="round"/>
+${[[120,370],[70,330],[120,270],[178,225],[120,180],[62,130],[120,90]].map(([x,y],i)=>i===3?`${C(x,y,16,Y)}${T(x,y+4,'214',9,'fill="#111"')}${C(x-26,y-18,10)}`:C(x,y,11,i<3?'fill="currentColor" opacity=".55"':S)).join('')}
+${rep(3,i=>`<path d="M${64+i*8} 343l3-6 3 6z" ${Y}/>`)}${R(196,70,32,32,8)}${R(196,110,32,32,8)}
+${pin(1,96,340)}${pin(2,206,216)}${pin(3,22,22)}${pin(4,212,64)}`);
+X.garden=P('Схема мета-шару Gardenscapes',`${R(18,18,60,22,11)}<path d="M30 21l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" ${Y}/>${T(56,33,'7',11)}
+<path d="M18 230Q120 170 222 230V330H18z" ${DIM}/>${C(70,215,22,DIM)}${C(170,200,30,DIM)}${R(100,150,50,60,3)}
+${R(18,52,120,92,8)}${rep(3,i=>`${R(26,62+i*26,82,20,4,DIM)}${T(122,76+i*26,i+1,9)}`)}
+${rep(3,i=>R(48+i*50,250,40,40,6,i===1?Y:S))}
+${R(70,330,100,40,12,GR)}${T(120,355,'Рівень 88',11,'fill="#fff"')}
+${pin(1,22,16)}${pin(2,140,52)}${pin(3,92,248)}${pin(4,176,328)}`);
+X.block=P('Схема поля Block Blast',`${T(120,40,'2 480',18)}${T(120,58,'рекорд 9 120',9)}
+${R(32,80,176,176,6)}${rep(64,i=>{const x=i%8,y=(i/8)|0;const f=y===4||(x>4&&y>5)||(x<2&&y<3);return f?`<rect x="${34+x*22}" y="${82+y*22}" width="20" height="20" rx="3" ${y===4?'fill="#ffc800" stroke="#111"':'fill="currentColor" opacity=".35"'}/>`:''})}
+${T(120,175,'COMBO ×3',16,'fill="#ff3b30" stroke="var(--panel)" stroke-width="4" paint-order="stroke"')}
+${[[40,'M0 0h16v16h16v16H0z'],[104,'M0 0h48v16H0z'],[176,'M0 0h16v48H0z']].map(([x,d])=>`<path d="${d}" transform="translate(${x} 300)" ${S}/>`).join('')}
+${pin(1,170,30)}${pin(2,26,166)}${pin(3,26,300)}${pin(4,190,160)}`);
+X.merge=P('Схема поля злиття в merge-грі',`${R(18,18,60,22,11)}<path d="M32 22l-5 9h6l-3 8 9-11h-6l3-6z" ${Y}/>${T(58,33,'84',10)}
+${rep(3,i=>`${R(18+i*70,52,64,60,8)}${C(36+i*70,72,10)}${R(52+i*70,64,22,22,4,DIM)}${R(26+i*70,96,48,10,5,i===0?GR:DIM)}`)}
+${rep(63,i=>{const x=i%7,y=(i/7)|0;return `<rect x="${22+x*28}" y="${126+y*28}" width="26" height="26" rx="4" ${S} opacity=".35"/>`+((x*3+y*5)%4===0?C(35+x*28,139+y*28,8,DIM):'')})}
+${R(106,210,26,26,4,Y)}${C(147,223,8,Y)}${C(175,223,8,Y)}
+${pin(1,22,16)}${pin(2,226,56)}${pin(3,100,206)}${pin(4,226,340)}`);
+X.mono=P('Схема поля Monopoly GO!',`${R(18,18,80,22,11)}${T(58,33,'$ 4,2 млн',9)}${R(110,18,112,22,11)}${R(112,20,70,18,9,GR)}${T(166,33,'турнір',9)}
+${R(40,70,160,160,4)}${rep(20,i=>{const s=32;const p=i<5?[40+i*s,70]:i<10?[168,70+(i-5)*s]:i<15?[168-(i-10)*s,198]:[40,198-(i-15)*s];return `<rect x="${p[0]}" y="${p[1]}" width="${s}" height="${s}" ${S} opacity=".5"/>`})}
+${C(120,150,14,DIM)}${R(88,250,30,30,6)}${R(124,250,30,30,6)}${C(98,260,3,'fill="currentColor"')}${C(140,265,3,'fill="currentColor"')}
+${C(120,330,34,GR)}${T(120,335,'GO',16,'fill="#fff"')}${R(26,316,46,28,8,Y)}${T(49,334,'×10',11,'fill="#111"')}${R(70,376,100,10,5)}${R(70,376,62,10,5,BL)}${T(194,384,'31/50',9)}
+${pin(1,160,300)}${pin(2,26,312)}${pin(3,206,376)}${pin(4,224,22)}`);
+X.coin=P('Схема слота Coin Master',`${R(18,18,70,22,11)}${C(30,29,8,Y)}${T(62,33,'12 млн',9)}
+<path d="M30 150l20-40 20 40zM90 150l30-60 30 60zM170 150l20-40 20 40z" ${DIM}/>${R(18,150,204,8,2,DIM)}
+${R(36,180,168,86,10)}${rep(3,i=>`${R(46+i*52,190,44,66,6,i===1?Y:S)}${C(68+i*52,223,12,i===1?'fill="#111"':DIM)}`)}
+${C(120,320,32,RD)}${T(120,325,'SPIN',11,'fill="#fff"')}${R(170,306,44,28,8,Y)}${T(192,324,'×3',11,'fill="#111"')}
+${R(50,368,140,12,6)}${R(50,368,96,12,6,BL)}${T(120,394,'42/50 спінів',9)}
+${pin(1,40,176)}${pin(2,150,296)}${pin(3,40,364)}${pin(4,120,96)}`);
+X.slot=L('Схема слот-машини Slotomania',`${R(14,12,110,24,12)}${C(28,24,8,Y)}${T(78,28,'1 240 000',10)}${R(270,12,116,24,12)}${R(272,14,70,20,10,BL)}${T(328,28,'бонус 1:24',9)}
+${R(60,46,280,130,8)}${rep(15,i=>{const x=i%5,y=(i/5)|0;return R(68+x*54,52+y*40,48,36,5,(x+y)%3===0?DIM:S)})}
+<path d="M64 112L340 112" stroke="#ff3b30" stroke-width="3"/>${R(150,92,100,40,8,Y)}${T(200,118,'BIG WIN',13,'fill="#111"')}
+${R(60,188,44,32,8)}${T(82,209,'−',14)}${R(110,188,80,32,8)}${T(150,209,'ставка 500',9)}${R(196,188,44,32,8)}${T(218,209,'+',14)}${R(270,184,70,40,12,GR)}${T(305,209,'SPIN',12,'fill="#fff"')}
+${pin(1,14,10)}${pin(2,60,184)}${pin(3,344,182)}${pin(4,256,88)}`);
+X.mv=P('Схема рівня Monument Valley 3',`<path d="M120 90l70 40v120l-70 40-70-40V130z" ${DIM}/><path d="M120 90l70 40-70 40-70-40z" ${S}/><path d="M120 170v120M50 130v120M190 130v120" ${S} opacity=".5"/>
+<path d="M120 210l40 23-40 23-40-23z" ${S}/>${C(150,200,10,Y)}<path d="M150 190v-14" stroke="currentColor" stroke-width="2"/>${C(150,174,5,Y)}
+<path d="M96 160v-10" stroke="currentColor" stroke-width="2"/>${C(96,146,5,'fill="#fff" stroke="currentColor" stroke-width="2"')}
+${C(214,32,10)}<path d="M211 28v8M217 28v8" stroke="currentColor" stroke-width="2"/>
+<path d="M70 312l50 28 50-28" ${S} stroke-dasharray="4 5"/>
+${pin(1,170,188)}${pin(2,76,150)}${pin(3,214,56)}${pin(4,182,318)}`);
+X.duo=P('Схема шляху уроків Duolingo',`<path d="M28 22c6 8 10 14 2 22-10-6-8-14-2-22z" ${RD}/>${T(48,38,'412',11)}${C(110,30,7,BL)}${T(128,34,'500',9)}<path d="M192 26a5 5 0 0 1 10 0c0 6-10 12-10 12s-10-6-10-12a5 5 0 0 1 10 0z" ${RD}/>${T(214,36,'5',10)}
+${R(18,56,204,44,10,GR)}${T(120,83,'Розділ 3 · Їжа',11,'fill="#fff"')}
+${[[120,140],[90,190],[80,240],[110,290],[150,340]].map(([x,y],i)=>`${C(x,y,i===2?24:20,i<2?Y:i===2?GR:DIM)}${i===2?C(x,y,30,'fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4"'):''}`).join('')}
+${R(170,220,40,34,6)}${C(190,200,14,DIM)}
+${pin(1,30,18)}${pin(2,214,18)}${pin(3,108,240)}${pin(4,206,204)}`);
+X.coc=P('Схема бази Clash of Clans',`${rep(2,i=>`${R(140,18+i*26,80,18,9)}${R(142,20+i*26,i?40:62,14,7,i?'fill="#c24bff"':'fill="#ffc800"')}`)}${R(80,18,50,18,9)}${T(105,31,'2/5',9)}
+<path d="M120 110l100 58-100 58-100-58z" ${DIM}/>${[[90,150],[140,160],[110,190],[160,195],[70,180]].map(([x,y],i)=>`<path d="M${x} ${y}l16-9 16 9v14l-16 9-16-9z" ${i===1?Y:S}/>`).join('')}
+<path d="M28 168l92-53 92 53-92 53z" ${S} stroke-dasharray="3 5"/>
+${R(18,328,64,56,12,Y)}${T(50,362,'Атака',10,'fill="#111"')}${R(170,334,52,48,12)}${T(196,362,'Будувати',8)}
+${pin(1,224,16)}${pin(2,80,16)}${pin(3,22,324)}${pin(4,168,330)}`);
+X.brawl=P('Схема лобі Brawl Stars',`${R(18,18,90,22,11)}${C(30,29,8,Y)}${T(68,33,'17 240',9)}${R(116,18,106,22,11)}${R(118,20,60,18,9,BL)}
+${R(18,60,40,40,8)}${R(18,108,40,40,8)}${C(54,108,7,RD)}
+${C(120,200,52,DIM)}<path d="M120 152a26 26 0 1 1 0 52 26 26 0 1 1 0-52zM94 210h52l10 70H84z" ${S}/>${R(90,290,60,18,9)}${T(120,303,'654',9)}
+${R(18,334,90,48,10)}${T(63,362,'Режим',10)}${R(118,330,104,54,12,Y)}${T(170,362,'ГРАТИ',14,'fill="#111"')}
+${pin(1,222,326)}${pin(2,22,330)}${pin(3,166,186)}${pin(4,56,56)}`);
+X.ws=P('Схема міста Whiteout Survival',`${rep(4,i=>`${R(16+i*54,16,50,18,9)}${C(26+i*54,25,6,i===3?'fill="#c24bff"':i===0?Y:DIM)}`)}
+${rep(4,i=>R(16,48+i*42,36,36,8,i===0?RD:S))}
+${C(130,200,60,'fill="#ff8a2a" opacity=".25"')}${R(110,170,40,60,6)}<path d="M120 190c0-14 20-14 20 0 0 10-20 10-20 0" ${RD}/>
+${rep(4,i=>`<path d="M${70+i*40} 270l14-8 14 8v12l-14 8-14-8z" ${S} opacity=".5"/>`)}
+${R(16,316,208,22,4,DIM)}${T(120,331,'[Альянс] Олена: рейд о 20:00',8)}
+${rep(5,i=>R(18+i*42,348,36,36,8))}
+${pin(1,226,22)}${pin(2,58,44)}${pin(3,186,164)}${pin(4,224,312)}`);
+X.afk=P('Схема розстановки AFK Journey',`${T(120,40,'Розстановка',12)}
+${rep(15,i=>{const x=i%5,y=(i/5)|0;const cx=46+x*37+(y%2)*18,cy=90+y*34;return `<path d="M${cx} ${cy-18}l16 9v18l-16 9-16-9v-18z" ${(i===6||i===8||i===12)?Y:S} opacity="${y===0?.4:1}"/>`})}
+${R(30,214,180,28,14)}${rep(4,i=>C(52+i*20,228,7,i<3?BL:DIM))}${T(160,232,'фракції +15%',9)}
+${rep(5,i=>`${R(18+i*42,262,38,46,6)}${C(37+i*42,280,10,DIM)}`)}
+${R(60,334,120,46,12,Y)}${T(120,362,'Бій',13,'fill="#111"')}
+${pin(1,190,92)}${pin(2,22,258)}${pin(3,218,220)}${pin(4,186,330)}`);
+X.ptcg=P('Схема відкриття паку Pokémon TCG Pocket',`${rep(3,i=>R(26+i*66,40,56,92,8,i===1?Y:S))}${T(120,150,'вибір паку',9)}
+${R(60,170,120,170,10)}<path d="M50 196h140" stroke="#ff3b30" stroke-width="3" stroke-dasharray="6 4"/><path d="M176 186l14 10-14 10" ${S}/>
+${rep(3,i=>R(76+i*4,210+i*4,88,118,6,i===2?'fill="var(--panel)" stroke="currentColor" stroke-width="2"':S))}${C(124,256,18,DIM)}
+${R(64,360,112,22,11)}<path d="M80 364h10l-10 14h10z" ${S}/>${T(132,375,'наступний 6:12',9)}
+${pin(1,22,36)}${pin(2,196,186)}${pin(3,186,226)}${pin(4,60,352)}`);
+X.gen=L('Схема HUD Genshin Impact',`${C(48,48,32)}<path d="M48 36l6 16-6-4-6 4z" fill="currentColor"/>${R(16,94,120,40,6,DIM)}${T(76,110,'Завдання',9)}${T(76,124,'До міста · 230 м',8)}
+${rep(4,i=>`${R(316,30+i*34,62,28,14,i===1?Y:S)}${T(392,49+i*34,i+1,10)}`)}
+<path d="M200 140c0-20 20-20 20 0v40h-20z" ${DIM}/>${C(210,128,10,DIM)}
+${C(300,192,20)}<path d="M300 172a20 20 0 0 1 20 20h-20z" fill="currentColor" opacity=".35"/>${C(348,186,26,'fill="none" stroke="#3a7bff" stroke-width="4"')}${C(348,186,20)}
+${R(150,210,100,8,4)}${R(150,210,76,8,4,GR)}
+${pin(1,84,20)}${pin(2,306,26)}${pin(3,374,154)}${pin(4,24,140)}`);
+X.hsr=L('Схема бою Honkai: Star Rail',`${rep(5,i=>R(14,20+i*32,48,26,4,i===0?Y:S))}${T(38,190,'черга',9)}
+${rep(2,i=>`${C(170+i*90,80,26,DIM)}${R(146+i*90,36,48,6,3)}${R(146+i*90,36,i?20:36,6,3,'fill="currentColor"')}${rep(2,j=>C(160+i*90+j*16,24,6,j?RD:BL))}`)}
+${rep(4,i=>`${R(90+i*58,176,50,50,6)}<path d="M${90+i*58} 226h50" stroke="${i===2?'#ffc800':'#3a7bff'}" stroke-width="6"/>`)}
+${R(330,180,28,28,14)}${R(364,180,28,28,14,Y)}${rep(5,i=>C(316+i*14,222,5,i<3?'fill="currentColor"':S))}
+${pin(1,62,18)}${pin(2,214,16)}${pin(3,300,222)}${pin(4,90,170)}`);
+X.hades=L('Схема вибору бонусу в Hades',`${C(70,110,46,DIM)}${T(70,190,'Зевс',12)}
+${rep(3,i=>`${R(140,24+i*66,240,58,4,i===1?'fill="none" stroke="#c24bff" stroke-width="3"':S)}${C(166,53+i*66,16,DIM)}<path d="M196 44h120M196 60h90" transform="translate(0 ${i*66})" stroke="currentColor" stroke-width="3" opacity="${i===1?.9:.45}"/>${R(330,40+i*66,40,14,7,i===1?'fill="#c24bff"':i===2?BL:DIM)}`)}
+${pin(1,30,60)}${pin(2,140,20)}${pin(3,166,124)}${pin(4,370,92)}`);
+X.disco=L('Схема діалогу Disco Elysium',`<path d="M20 200l60-80 50 40 60-90 60 130z" ${DIM}/>${C(110,96,10,DIM)}
+${R(248,10,142,220,2,'fill="currentColor" opacity=".08"')}${R(262,20,40,48,2)}
+${rep(3,i=>`<path d="M262 ${96+i*22}h${i===1?110:120}" stroke="currentColor" stroke-width="3" opacity=".55"/>`)}${R(262,80,70,10,1,RD)}
+${rep(3,i=>`${T(268,176+i*18,i+1+'.',9,'text-anchor="start"')}<path d="M282 ${172+i*18}h${i?80:96}" stroke="currentColor" stroke-width="3" opacity=".8"/>`)}${R(320,158,66,12,2,'fill="var(--panel)" stroke="currentColor" stroke-width="1"')}${T(353,167,'Логіка 72%',7)}
+${pin(1,252,14)}${pin(2,346,78)}${pin(3,376,148)}${pin(4,256,190)}`);
+X.itb=L('Схема бою Into the Breach',`<defs><marker id="ar" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6z" fill="#ff3b30"/></marker></defs>
+${rep(64,i=>{const x=i%8,y=(i/8)|0;const cx=200+(x-y)*20,cy=40+(x+y)*11;const hot=x===4&&y===3;return `<path d="M${cx} ${cy}l20 11-20 11-20-11z" ${hot?'fill="#ff3b30" fill-opacity=".35" stroke="#ff3b30" stroke-width="2"':S+' opacity=".35"'}/>`})}
+${C(260,96,9,RD)}<path d="M252 100l-30 14" stroke="#ff3b30" stroke-width="3" marker-end="url(#ar)"/>
+${C(150,110,9,BL)}
+${rep(7,i=>R(16+i*14,14,10,18,2,i<5?Y:S))}${T(66,46,'енергомережа',8)}
+${R(16,176,110,50,4)}${C(40,201,14,BL)}<path d="M62 194h52M62 208h40" stroke="currentColor" stroke-width="3" opacity=".5"/>
+${pin(1,276,108)}${pin(2,120,14)}${pin(3,130,170)}${pin(4,284,80)}`);
+X.dave=L('Схема HUD Dave the Diver',`${R(14,14,150,22,11)}${R(16,16,104,18,9,BL)}${T(68,29,'O₂ 72',9,'fill="#fff"')}
+${R(14,42,64,20,10)}${T(46,56,'−38 м',9)}${R(316,14,70,20,10)}${T(351,28,'14/20 кг',9)}
+<path d="M30 200c40-20 80 10 120-6s90-30 140 0 80 14 100 6" ${DIM}/>${C(200,120,14,DIM)}<path d="M186 122l-18 6" ${S}/>
+<path d="M260 110c20-10 40 0 50 10-12 8-34 14-50-10z" ${S}/>${C(300,118,2,'fill="currentColor"')}
+${R(340,166,40,58,8)}${R(346,174,28,40,3,DIM)}
+${pin(1,170,14)}${pin(2,84,46)}${pin(3,316,44)}${pin(4,350,154)}`);
+X.insc=L('Схема столу Inscryption',`${R(20,20,360,200,6,'fill="currentColor" opacity=".06"')}
+${rep(8,i=>{const x=i%4,y=(i/4)|0;return R(110+x*52,40+y*72,42,60,4,y===1&&x===1?Y:S)})}
+<path d="M40 90h40M60 70v40" stroke="currentColor" stroke-width="3"/><path d="M40 90l-10 16h20zM80 90l-10 16h20z" ${S}/>${C(60,66,4,'fill="currentColor"')}
+${C(350,180,16)}<path d="M340 184h20" ${S}/>
+${rep(2,i=>`${R(330+i*18,46,10,30,2)}<path d="M${335+i*18} 46c-6-8 0-14 0-14s6 6 0 14z" fill="#ffc800"/>`)}
+${pin(1,60,50)}${pin(2,214,104)}${pin(3,350,156)}${pin(4,346,92)}`);
+X.p5=L('Схема бойового меню Persona 5 Royal',`<path d="M4 4h392v232H4z" fill="#ff3b30" opacity=".12"/>
+<path d="M210 30l120-14 20 40-130 20z" fill="currentColor"/>${T(276,52,'ATTACK',13,'fill="var(--panel)" transform="rotate(-8 276 52)"')}
+${[['GUN',250,90,-4],['PERSONA',300,120,6],['GUARD',220,140,-10],['ITEM',270,170,4]].map(([s,x,y,r])=>`<g transform="rotate(${r} ${x} ${y})">${R(x-44,y-16,88,24,0,'fill="#fff" stroke="#111" stroke-width="2"')}${T(x,y+1,s,11,'fill="#111"')}</g>`).join('')}
+${rep(4,i=>`<g transform="rotate(${i%2?6:-6} ${40+i*44} 200)">${R(20+i*44,176,40,48,0,i===0?RD:S)}<path d="M${24+i*44} 214h30" stroke="#3ccf5a" stroke-width="4"/></g>`)}
+${pin(1,346,30)}${pin(2,200,64)}${pin(3,300,196)}${pin(4,26,166)}`);
+X.ds=L('Схема діегетичного UI Dead Space',`<path d="M170 40c30 0 40 20 40 40v100h-80V80c0-20 10-40 40-40z" ${DIM}/>${C(170,34,20,DIM)}
+${rep(6,i=>R(165,72+i*16,10,12,2,i<4?GR:S))}<path d="M150 100a24 24 0 1 0 0.1 0" stroke="#3a7bff" stroke-width="5" fill="none" stroke-dasharray="40 200"/>
+<path d="M230 120h90l10-8" stroke="currentColor" stroke-width="6"/>${R(290,88,40,20,2,'fill="#3a7bff" opacity=".35"')}${T(310,102,'24',10)}
+${R(30,40,100,120,2,'fill="#3a7bff" opacity=".18"')}${rep(6,i=>R(40+(i%3)*30,52+((i/3)|0)*30,24,24,2,'fill="none" stroke="#3a7bff" stroke-width="1.5"'))}
+${pin(1,190,70)}${pin(2,132,150)}${pin(3,340,84)}${pin(4,30,36)}`);
+X.got=L('Схема мінімального HUD Ghost of Tsushima',`<path d="M4 170c60-20 120-10 196 0s150 10 196-6v72H4z" ${DIM}/>
+${rep(6,i=>`<path d="M${40+i*30} ${120-i*8}c30-6 60 6 90-2" stroke="currentColor" stroke-width="2" fill="none" opacity="${.25+i*.1}"/>`)}
+<path d="M120 190v-40M120 150l-10 20h20z" ${S}/>${C(120,142,6,DIM)}
+<path d="M300 70c6-4 12-4 16 0M322 60c6-4 12-4 16 0" ${S}/>
+${R(16,208,70,8,4,'fill="currentColor" opacity=".25"')}${rep(3,i=>C(100+i*12,212,4,'fill="currentColor" opacity=".25"'))}
+${pin(1,250,84)}${pin(2,16,190)}${pin(3,330,40)}${pin(4,144,176)}`);
+X.hfr=L('Схема HUD Hi-Fi Rush',`${R(16,14,150,20,0,'fill="#ffc800" stroke="#111" stroke-width="2"')}${R(18,16,100,16,0,RD)}
+${rep(4,i=>`<path d="M${150+i*16} 196l6-10 6 10" ${i===2?Y:S}/>`)}${C(200,210,12,'fill="#ff3b30" stroke="#111" stroke-width="2"')}
+<path d="M250 40l130-10v60l-130 10z" fill="currentColor"/>${T(316,70,'S-RANK!',16,'fill="#ffc800" transform="rotate(-4 316 70)"')}
+<path d="M40 70h120l-10 100H30z" ${S}/><path d="M160 70l60 40-70 60" ${S} opacity=".5"/>
+${pin(1,170,12)}${pin(2,230,196)}${pin(3,262,22)}${pin(4,30,66)}`);
+X.d2=L('Схема HUD Destiny 2',`${C(46,46,30)}<path d="M46 46L66 26" stroke="currentColor" stroke-width="2"/>${C(58,36,3,RD)}
+${rep(3,i=>`${R(320,150+i*24,60,18,2,i===0?'fill="var(--panel)" stroke="currentColor" stroke-width="3"':S)}${T(306,163+i*24,[21,4,2][i],10)}`)}
+${rep(3,i=>`${C(44+i*36,200,14)}${i===1?`<path d="M80 186a14 14 0 0 1 14 14h-14z" fill="currentColor" opacity=".4"/>`:''}`)}
+${R(30,222,120,6,3)}${R(30,222,88,6,3,BL)}
+<path d="M200 110v20M190 120h20" stroke="currentColor" stroke-width="2"/>
+${pin(1,80,22)}${pin(2,384,140)}${pin(3,126,190)}${pin(4,160,222)}`);
+/* cover motifs, drawn white/gold on the game's colour field */
+const M={
+tiles:rep(9,i=>`<rect x="${70+(i%3)*56}" y="${110+((i/3)|0)*56}" width="46" height="46" rx="12" fill="#fff" opacity="${.35+(i%4)*.18}"/>`),
+cards:rep(3,i=>`<rect x="${86+i*34}" y="${110+i*12}" width="90" height="126" rx="10" fill="${['#fff','#ffc800','#111'][i]}" stroke="#111" stroke-width="4" transform="rotate(${-12+i*12} 160 200)"/>`),
+dice:`<rect x="80" y="110" width="80" height="80" rx="16" fill="#fff" stroke="#111" stroke-width="5"/><rect x="150" y="160" width="80" height="80" rx="16" fill="#ffc800" stroke="#111" stroke-width="5"/><circle cx="105" cy="135" r="7"/><circle cx="135" cy="165" r="7"/><circle cx="190" cy="200" r="7"/>`,
+reels:rep(3,i=>`<rect x="${60+i*64}" y="120" width="54" height="100" rx="10" fill="#fff" stroke="#111" stroke-width="4"/><circle cx="${87+i*64}" cy="170" r="15" fill="${i===1?'#ff3b30':'#ffc800'}"/>`),
+iso:`<path d="M150 80l90 52v104l-90 52-90-52V132z" fill="#fff" opacity=".85"/><path d="M150 184l90-52v104l-90 52z" fill="#111" opacity=".18"/><path d="M150 184v104l-90-52V132z" fill="#111" opacity=".08"/>`,
+path:`<path d="M150 320C60 290 60 230 150 210S240 140 150 120 60 70 150 50" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-dasharray="1 26"/>`+[[150,320],[90,260],[150,210],[205,160],[150,120]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i===3?22:14}" fill="${i===3?'#ffc800':'#fff'}" stroke="#111" stroke-width="3"/>`).join(''),
+hex:rep(7,i=>{const a=[[150,180],[110,157],[190,157],[110,203],[190,203],[150,134],[150,226]][i];return `<path d="M${a[0]} ${a[1]-26}l23 13v26l-23 13-23-13v-26z" fill="${i===0?'#ffc800':'#fff'}" stroke="#111" stroke-width="3"/>`}),
+grid:rep(16,i=>{const x=i%4,y=(i/4)|0;return `<path d="M${150+(x-y)*30} ${120+(x+y)*17}l30 17-30 17-30-17z" fill="${x===2&&y===1?'#ff3b30':'#fff'}" opacity="${x===2&&y===1?1:.6}" stroke="#111" stroke-width="2"/>`}),
+wave:rep(6,i=>`<path d="M40 ${110+i*30}c40-20 80 20 120 0s80-20 120 0" fill="none" stroke="#fff" stroke-width="6" opacity="${.3+i*.12}"/>`),
+star:`<path d="M150 80l24 50 54 7-40 37 10 54-48-26-48 26 10-54-40-37 54-7z" fill="#ffc800" stroke="#111" stroke-width="5"/>`,
+slash:`<path d="M40 270L260 90l20 30L80 290z" fill="#fff"/><path d="M60 130l180 120" stroke="#111" stroke-width="22"/>`,
+eye:`<path d="M60 190c50-70 130-70 180 0-50 70-130 70-180 0z" fill="#fff" stroke="#111" stroke-width="5"/><circle cx="150" cy="190" r="30" fill="#111"/><circle cx="160" cy="180" r="8" fill="#fff"/>`,
+flame:`<path d="M150 80c50 60 70 100 40 150-10 20-70 20-80 0-30-50-10-80 10-100 0 30 10 40 20 40-10-40 0-70 10-90z" fill="#ffc800" stroke="#111" stroke-width="5"/>`,
+planet:`<circle cx="150" cy="180" r="70" fill="#fff" opacity=".9"/><ellipse cx="150" cy="180" rx="120" ry="26" fill="none" stroke="#ffc800" stroke-width="8" transform="rotate(-18 150 180)"/>`};
+const mot=k=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${M[k]}</svg>`;
+const yt='YouTube: ';
+const g=(id,name,genre,bg,art,play,tags,facts,why,scheme,cap,look,links,note)=>({id,name,genre,bg,art,play,tags,facts,why,scheme,cap,look,links,note});
+const GU=n=>['Game UI Database','https://www.gameuidatabase.com/gameData.php?id='+n];
+const II=(s,c)=>['Interface In Game'+(c?' · '+c:''),'https://interfaceingame.com/games/'+s+'/'];
+const V=(t,id)=>[yt+t,'https://www.youtube.com/watch?v='+id];
+const AS=id=>['App Store','https://apps.apple.com/app/id'+id];
+const ST=id=>['Steam','https://store.steampowered.com/app/'+id+'/'];
+window.GAMES={sections:[
+{title:'Mobile · Match-3 і пазли',sub:'найбільший жанр казуального мобайлу',games:[
+g('royal-match','Royal Match','Mobile · Match-3','#2347c8',cover.rm,true,['!Топ-10 за доходом','Казуал','iOS · Android'],
+ [['Розробник','Dream Games, Туреччина'],['Вихід','2021'],['Популярність','понад $3 млрд доходу до вересня 2024; 51% усього доходу match-3 у 2024 (AppMagic)']],
+ 'Еталон сучасного казуального UI: великі читабельні елементи, майже жодного слова, кожна дія з анімацією і звуком. У студіях часто кажуть «зробіть як у Royal Match», тож цю гру треба знати напам’ять.',
+ rm,'Екран рівня. Поза схемою лишились вікно «ходи скінчились» з +5 ходами за монети і мета-шар із замком. Обидва є у відео UserWise.',
+ ['Лічильник ходів: головний ресурс рівня і найбільше число на екрані. Коли ходів мало, він червоніє і пульсує.','Панель цілей: що зібрати і скільки лишилось. Іконки збігаються з фішками на полі, тексту немає.','Бустери під полем з кількістю в кружку. Порожній бустер не ховається, а пропонує купити.','Спецфішки (ракета, бомба, пропелер) і їхні комбо. Скільки фідбеку в одному ході: тряска, спалахи, частинки.'],
+ [GU(1061),V('UX Secrets from Royal Match · 28 хв','cTBQFMfDsA4'),V('Royal Match UI у Figma · 21 хв','deTwdYN-C7w'),AS('1482155847')],
+ 'Туторіал по Figma має розділи: 05:55 стиль кнопки, 11:00 стрічка, 19:37 промені світла. Згодиться на другому тижні.'),
+g('candy-crush','Candy Crush Saga','Mobile · Match-3','#d8336f',mot('path'),true,['!Понад $20 млрд доходу','Match-3','iOS · Android · Facebook'],
+ [['Розробник','King'],['Вихід','2012'],['Популярність','понад $20 млрд доходу за весь час (станом на 2023)']],
+ 'Гра, яка задала граматику мобільного казуалу: мапа рівнів, п’ять життів, бустери, допомога друзів. Майже кожна казуальна гра після 2012 року щось звідси запозичила. Тут видно, як UI обмежує сесію і саме в цей момент продає.',
+ X.candy,'Мапа рівнів (saga map): кожен вузол — рівень, поточний підсвічений, поруч аватари друзів.',
+ ['Шлях рівнів як настільна гра: видно, скільки пройдено і що попереду. Зірки під вузлами показують якість проходження.','Поточний рівень і аватари друзів поруч: соціальне порівняння прямо на мапі.','П’ять життів і таймер: одне життя відновлюється за 30 хвилин. Тут гра обмежує сесію і пропонує купити.','Бічні іконки івентів і бонусів. Подивіться, як їх багато і як вони не заважають мапі.'],
+ [GU(147),V('GDC: Level Design Saga (King) · 57 хв','LuNH9Rz2e2k'),V('Candy Crush: уроки доступності · 24 хв','wJMbhz81pbo'),AS('553834731')],
+ 'Доповідь King про дизайн рівнів не про UI напряму, але пояснює, як рівні тримають гравця роками. Подкаст про доступність — з головою креативу King.'),
+g('gardenscapes','Gardenscapes','Mobile · Match-3 + мета','#2f8f57',mot('iso'),true,['!Гра року Facebook 2016','Match-3 і ремонт','iOS · Android'],
+ [['Розробник','Playrix'],['Вихід','2016'],['Популярність','близько $2 млрд доходу до 2021 і понад 460 млн завантажень']],
+ 'Класичний приклад мета-шару: рівні match-3 дають зірки, а зірки йдуть на ремонт саду й історію дворецького Остіна. Мета-шар відповідає на питання «навіщо грати далі», і його часто просять намалювати на тестовому завданні.',
+ X.garden,'Екран саду: зірки, список завдань, вибір варіанта декору і вхід у рівень.',
+ ['Лічильник зірок: міст між рівнями і ремонтом.','Список завдань з ціною в зірках: завжди одна видима ціль.','Вибір з трьох варіантів декору. Гравець відчуває свободу, хоча варіанти заготовлені.','Кнопка «грати» з номером рівня: повернення в основний цикл одним дотиком.'],
+ [['Розбір: Deconstructing Gardenscapes','https://mobilefreetoplay.com/deconstructing-gardenscapes/'],V('Level Design in Gardenscapes · 21 хв','jSdzSQdRlI8'),AS('1105855019')],
+ 'У базах UI гри немає, найкраще дивитись у самій грі: вона безкоштовна. Доповідь Playrix, схоже, російською.'),
+g('block-blast','Block Blast!','Mobile · Блоковий пазл','#2a3fbf',mot('tiles'),true,['!216 млн встановлень у 2024','Гіперказуал','iOS · Android'],
+ [['Розробник','Hungry Studio'],['Вихід','2021–2022, джерела розходяться'],['Популярність','близько 216 млн встановлень у 2024, друге місце після Roblox (AppMagic); понад 40 млн гравців щодня, за даними студії']],
+ 'Мінімальний UI, у який щодня грають десятки мільйонів людей. На головному екрані ні магазину, ні валют: поле, три фігури і рахунок. Приклад того, що в гіперказуалі UI-художник робить відчуття, а не вікна.',
+ X.block,'Поле 8×8, три фігури на вибір, рахунок і рекорд.',
+ ['Рахунок і рекорд: єдина мета, найбільший текст.','Очищення лінії з підсвіткою. Скільки фідбеку на одну дію.','Три фігури на вибір замість падаючих: без поспіху, з плануванням.','Похвала за комбо: текст, що вилітає над полем.'],
+ [V('Block Blast Review: 40 млн DAU · 44 хв','fLkvGTgDQjw'),AS('1617391485'),['Сайт гри','https://www.blockblast.com/']],
+ 'Огляд має розділи: 05:55 механіка і UX, 09:00 динамічна складність, 21:51 монетизація. Студія запускає понад 50 A/B-тестів на тиждень.')],todo:[]},
+{title:'Mobile · Merge і casual social',sub:'злиття предметів, кубики, слоти',games:[
+g('travel-town','Travel Town','Mobile · Merge-2','#e9762b',mot('tiles'),true,['!Лідер merge-жанру 2024','Merge-2','iOS · Android'],
+ [['Розробник','Magmatic Games, видавець Moon Active'],['Вихід','2020'],['Популярність','$117 млн доходу за 2024 до вересня, +231% за рік (Naavik)']],
+ 'Еталон жанру merge-2: два однакові предмети зливаються в кращий. Усе поле вміщується на одному екрані, і перше злиття відбувається за секунди. Гарний приклад, як щільний інтерфейс лишається читабельним.',
+ X.merge,'Поле злиття, замовлення персонажів і енергія. Схема спільна для жанру merge-2.',
+ ['Енергія: головний ресурс, на який і йдуть покупки.','Замовлення персонажів: кожне показує потрібні предмети, і поле саме підказує, що зливати.','Поле на один екран, з вільними клітинками на старті сесії.','Генератори предметів і перемикач x2: подвійна витрата енергії за шанс на кращий предмет.'],
+ [V('Deconstructor of Fun: чому merge-2 такі популярні · 6 хв','FYV9uwB4DOg'),AS('1521236603')],
+ 'Окремого відео про Travel Town немає, ролик Deconstructor of Fun про жанр загалом. Цифри — з аналітики Naavik.'),
+g('merge-mansion','Merge Mansion','Mobile · Merge-2 з сюжетом','#6a3fa0',mot('iso'),true,['Merge-2 з детективом','Відомі рекламні ролики','iOS · Android'],
+ [['Розробник','Metacore Games, Фінляндія'],['Вихід','2020'],['Популярність','понад 40 млн завантажень до серпня 2021']],
+ 'Той самий merge, але з історією: родинна таємниця бабусі Урсули відкривається кімната за кімнатою. Порівняйте з Travel Town: що змінює сюжет у майже однаковому інтерфейсі.',
+ X.merge,'Поле злиття із завданнями ремонту. Схема та сама, що в Travel Town: так видно, що відрізняє ігри одного жанру.',
+ ['Енергія до 100 і таймер відновлення.','Завдання з ремонту особняка з ціною.','Поле, де предмети після кількох злиттів стають генераторами.','Діалоги персонажів між завданнями: історія маленькими порціями.'],
+ [GU(1315),V('Merge Games Deep Dive (Metacore) · 1 год 52 хв','5yAOIYlo_c8'),AS('1484442152')],
+ 'Доповідь Metacore про внутрішню мотивацію гравця довга, але змістовна: можна дивитись вибірково.'),
+g('monopoly-go','Monopoly GO!','Mobile · Casual social','#11804c',mot('dice'),true,['!Найбільші витрати гравців 2024','Кубики і LiveOps','iOS · Android'],
+ [['Розробник','Scopely, США'],['Вихід','2023'],['Популярність','близько $5 млрд доходу до квітня 2025; $2,5 млрд витрат гравців у 2024, більше за будь-яку мобільну гру того року']],
+ 'Найуспішніша мобільна гра останніх років і підручник з LiveOps: постійні івенти, альбоми наліпок, спільні події з друзями. UI тут — керування емоціями: кидок, множник, очікування.',
+ X.mono,'Поле, кнопка кидка, множник ставки і смуга івенту.',
+ ['Кнопка кидка — центр гри, велика і в зоні пальця.','Множник ставки: витрачаєш більше кидків — більші виграші. Найважливіше монетизаційне рішення на екрані.','Лічильник кидків з таймером відновлення.','Смуга поточного івенту зверху: завжди є «ще трохи до нагороди».'],
+ [V('Deconstructor of Fun: The Scopely Playbook · 1 год 15 хв','kHFnG__5qfY'),AS('1621328561')],
+ 'В інтерв’ю є розділи: 29:30 процес розробки, 38:37 продуктова стратегія.'),
+g('coin-master','Coin Master','Mobile · Слот + будівництво','#7b3fe4',mot('reels'),true,['!Понад $3,5 млрд витрат гравців','Казуал з рейдами','iOS · Android'],
+ [['Розробник','Moon Active, Ізраїль'],['Вихід','2016'],['Популярність','понад 300 млн завантажень']],
+ 'Слот-машина як головна кнопка гри: кожен спін дає монети, напад чи щит, а монети йдуть на будівництво села. Видно, як казино-механіку загорнули в казуальну обгортку.',
+ X.coin,'Барабани, кнопка спіну з множником, спіни як енергія, село зверху.',
+ ['Три барабани: результат зрозумілий без жодного слова.','Кнопка спіну і множник ставки.','Спіни як енергія: 5 на годину, решту купують.','Село над барабанами — мета, на яку йдуть монети.'],
+ [V('Deconstructor of Fun: Coin Master і Monopoly GO · 15 хв','CKX5TXzVvyM'),AS('406889139')],
+ 'Дивіться разом з Monopoly GO!: дві гри постійно запозичують одна в одної.')],todo:[]},
+{title:'Mobile · Midcore і стратегії',sub:'PvP, бази, кланові війни',games:[
+g('clash-royale','Clash Royale','Mobile · Midcore PvP','#c8252c',cover.cr,true,['!Гра року App Store 2016','Стратегія в реальному часі','iOS · Android · PC'],
+ [['Розробник','Supercell, Фінляндія'],['Вихід','2016'],['Популярність','понад $1 млрд за перший рік; близько $4,9 млрд витрат гравців за 10 років'],['Нагороди','App Store Game of the Year і Google Play Best Game 2016; BAFTA 2017, приз глядачів у кіберспорті']],
+ 'Підручник «стилю Supercell»: товсті обведені шрифти, пухкі кнопки, рідкість карт кольором. Цей стиль скопіювали сотні мобільних ігор. Бій триває три хвилини, і весь HUD читається за пів секунди.',
+ cr,'Екран бою. Лобі, магазин, Pass Royale і дорога трофеїв є в базах скрінів: на Interface In Game 150 екранів гри.',
+ ['Смуга еліксиру: ресурс, що заповнюється сам. Поділки показують, на яку карту вистачає просто зараз.','Рука з чотирьох карт і маленька «наступна». Вартість у фіолетовій краплі в куті кожної карти.','Смуги здоров’я веж: червоні в суперника, сині в тебе. Колір команди повторюється всюди.','Таймер бою. В останню хвилину еліксир іде вдвічі швидше, і UI оголошує це окремо.'],
+ [II('clash-royale','150 скрінів'),GU(1299),V('Meet the team: Lauri, UI Artist · 3 хв','VD2Osqg2p1c'),V('Кнопка Clash Royale у Figma · 2 хв','neuHd_jdQyY'),V('GDC: Balancing Cards · 60 хв','bHLQQh8Ctu4'),['Сторінка гри','https://www.supercell.com/en/games/clashroyale/']],
+ 'Відео з UI-художником Supercell — рідкісний погляд у студію зсередини. GDC-доповідь про баланс, а не про UI: на потім.'),
+g('clash-of-clans','Clash of Clans','Mobile · Стратегія з базою','#3d6e2a',mot('star'),true,['!Найприбутковіша гра Supercell','Новий UI 2026','iOS · Android'],
+ [['Розробник','Supercell, Фінляндія'],['Вихід','2012'],['Популярність','близько $5,8 млрд витрат гравців до січня 2025 (AppMagic)']],
+ 'Гра, яка визначила мобільні стратегії на десятиліття. І свіжий кейс: у жовтні 2026 Supercell повністю перебудувала інтерфейс, а частина гравців була незадоволена. Чудова тема для співбесіди: як змінювати UI гри, якій 14 років.',
+ X.coc,'База гравця. Після оновлення 2026 «Бій» внизу зліва і «Будувати» внизу справа мають рівну вагу.',
+ ['Ресурси з місткістю сховища: смуга показує, коли час витрачати.','Будівельники: скільки зайнято зараз. Головне обмеження темпу гри.','Кнопка бою: половина основного циклу.','Будівництво з чотирма вкладками, фільтрами і рекомендаціями. У кожній вкладці видно лише ті валюти, які в ній витрачаються.'],
+ [['Supercell: як ми перебудували UI','https://supercell.com/en/games/clashofclans/blog/news/weve-revamped-the-clash-of-clans-user-interface/'],II('clash-of-clans'),GU(1298),V('Clash of Clans UI у Figma · 36 хв','hMs-PP_DN9Y'),V('Чому Clash of Clans змінив UI · 16 хв','Y5d6RsFsswg')],
+ 'Пост Supercell про редизайн — рідкісний випадок, коли студія сама пояснює логіку нового UI. Прочитати обов’язково.'),
+g('brawl-stars','Brawl Stars','Mobile · Командний екшн','#1d3fa8',mot('star'),true,['!Понад $1 млрд доходу','PvP 3 на 3','iOS · Android'],
+ [['Розробник','Supercell, Фінляндія'],['Вихід','2018'],['Нагороди','Finnish Game of the Year 2018; Pocket Gamer Awards 2024, найкраще оновлення']],
+ 'Найяскравіше лобі мобільних ігор: персонаж у центрі, велика жовта кнопка, режими, трофеї, Brawl Pass. Плюс повчальна історія: гра прибрала лутбокси, втратила залученість гравців і повернула випадкові нагороди у вигляді Starr Drops.',
+ X.brawl,'Лобі: персонаж, кнопка «грати», вибір режиму, пас і квести з бейджами.',
+ ['Кнопка «грати»: найбільший і найяскравіший елемент.','Вибір режиму поруч: режими постійно ротуються.','Персонаж з трофеями: колекція і прогрес в одному.','Іконки пасу і квестів з бейджами.'],
+ [II('brawl-stars','є відео відкриття нагород'),GU(465),V('GDC: Learnings from the Removal of Loot Boxes · 61 хв','p5plb-zU5F8'),V('GDC: Designing Two Tasty Cores · 65 хв','VSVAmf5LCuo')],
+ 'Доповідь про лутбокси — про нагороди і монетизацію, тобто прямо про UX.'),
+g('whiteout-survival','Whiteout Survival','Mobile · 4X-стратегія','#2f6f9f',mot('flame'),true,['!$3 млрд витрат за 2,5 роки','4X','iOS · Android'],
+ [['Розробник','Century Games'],['Вихід','2023'],['Популярність','понад $3 млрд витрат гравців менш ніж за 2,5 роки']],
+ 'Типовий представник найприбутковішого жанру мобайлу — 4X-стратегій. Хитрий онбординг: перші півтори години це спокійне будівництво міста навколо печі, і лише потім відкривається карта світу з війнами. Інтерфейс тут дуже щільний, вчіться впорядковувати хаос.',
+ X.ws,'Місто навколо печі: ресурси, стовпчик івентів, чат альянсу і нижнє меню.',
+ ['Рядок ресурсів зверху: їх багато, але вони завжди на тому самому місці.','Стовпчик івентів і офферів зліва: щільний календар подій.','Піч у центрі: головний об’єкт і метафора виживання.','Рядок чату альянсу: соціальність прямо на головному екрані.'],
+ [V('Frozen City vs Whiteout Survival: огляд · 52 хв','ON3hmNokPfQ'),V('Вікно «оціни застосунок» · 3,5 хв','oLvY1T1EMWg'),['Сайт гри','https://whiteoutsurvival.centurygames.com/']],
+ 'Розділи огляду: 38:50 геймдизайн, 44:11 перехід від idle до 4X. Коротке відео показує, як гра відправляє в магазин тільки задоволених гравців.'),
+g('afk-journey','AFK Journey','Mobile · RPG з героями','#2c7a6b',mot('hex'),true,['!iPhone Game of the Year 2024','Колекційна RPG','iOS · Android · PC'],
+ [['Розробник','Lilith Games, видавець Farlight Games'],['Вихід','2024'],['Нагороди','Apple App Store Awards 2024, iPhone Game of the Year; Google Play Best Game 2024']],
+ 'Колекційна RPG, яка спростила інтерфейс попередниці AFK Arena: героїв зібрали в один зал, спорядження прив’язали до класу, головним хабом став відкритий світ замість меню. Гарний приклад UX-рефакторингу.',
+ X.afk,'Розстановка героїв на гексагональній сітці перед боєм.',
+ ['Гексагональна сітка: позиція героя — тактичне рішення.','Ряд героїв для вибору.','Бонус за поєднання героїв видно ще до бою.','Кнопка «бій».'],
+ [['PocketGamer.biz: еволюція idle RPG','https://www.pocketgamer.biz/game-analysis-the-evolution-of-idle-rpg-systems/'],GU(1316),V('Google Play: Best Game 2024 · 2 хв','8OywDDKyvns'),V('Why AFK Journey deserves the win · 11 хв','nu4IMU-WBjw')],
+ 'Game UI Database має лише AFK Arena, попередницю: корисно для порівняння «до і після». Окремого відео про UI немає.')],todo:[]},
+{title:'Mobile · Картки і колекції',sub:'колода, паки, прокачка карт',games:[
+g('marvel-snap','Marvel Snap','Mobile · Картки','#2a1250',cover.ms,true,['!Best Mobile Game, TGA 2022','Колекційні картки','iOS · Android · PC'],
+ [['Розробник','Second Dinner, студія Бена Броуда, колишнього керівника Hearthstone'],['Вихід','2022'],['Популярність','22 млн завантажень і понад $200 млн доходу до початку 2024'],['Нагороди','The Game Awards 2022, Best Mobile Game; D.I.C.E. 2023, Mobile Game of the Year']],
+ 'Матч триває три хвилини, а картки оживають: з прокачкою рамка ламається, арт виходить за межі, з’являються ефекти. Взірець того, як UI-картка стає головним товаром, який гравець хоче купити й показати.',
+ ms,'Екран матчу. У колекції порівняйте різні рівні прокачки однієї картки: від простої рамки до об’ємного арту.',
+ ['Три локації з власними правилами. Щоматчу новий набір, текст правила прямо на плашці.','Сума сили над і під локацією. Колір показує, хто зараз виграє.','Енергія і номер ходу: вся економіка матчу у двох числах.','Куб Snap: подвоїти ставку. Найсміливіше UI-рішення гри, блеф як кнопка.'],
+ [GU(1785),V('8 порад від творців Snap · 4 хв','YkiaSiyIhgM'),V('GDC: Designing Marvel Snap · 61 хв','HjhsY2Zuo-c'),['Сторінка гри','https://marvelsnap.com/']],
+ 'Почніть з «8 порад», там є розділи: 02:19 портретна орієнтація, 03:18 швидкий геймплей. У США гра в 2025 тимчасово зникала з магазинів, наявність перевірте в App Store.'),
+g('pokemon-tcg-pocket','Pokémon TCG Pocket','Mobile · Картки','#e33b2e',mot('cards'),true,['!iPhone Game of the Year 2025','Колекційні картки','iOS · Android'],
+ [['Розробник','Creatures Inc. і DeNA, видавець The Pokémon Company'],['Вихід','2024'],['Популярність','понад 150 млн завантажень за перший рік'],['Нагороди','Apple App Store Awards 2025, iPhone Game of the Year (зокрема за інтерфейс); Google Play Best Game 2025']],
+ 'Найкраще відкриття паку в мобільних іграх: пак треба буквально розірвати свайпом, а карти відкриваються по одній. Apple окремо відзначила інтерфейс. Обов’язкова гра для розмови про нагороди і juice.',
+ X.ptcg,'Вибір паку, розривання свайпом, відкриття карт по одній і таймер наступного паку.',
+ ['Вибір паку: обкладинка показує, які карти всередині.','Свайп по лінії, щоб розірвати пак. Жест робить відкриття фізичним.','Карти по одній, рідкісні — з окремою анімацією.','Таймер наступного безкоштовного паку і пісочний годинник, щоб пришвидшити.'],
+ [V('Запис UI без коментарів · 44 хв','7YKUuzERyAY'),V('Секрети відкриття паків · 4 хв','F-dQCzFQT6M'),['Сайт гри','https://tcgpocket.pokemon.com/en-us/']],
+ 'Перше відео — чистий запис інтерфейсу без звуку і коментарів, зручно розглядати кадр за кадром.')],todo:[]},
+{title:'Mobile · Гача',sub:'консольна якість на телефоні',games:[
+g('genshin-impact','Genshin Impact','Mobile · PC · консолі','#3f6fb0',mot('star'),true,['!Best Mobile Game, TGA 2021','Відкритий світ, гача','PC · PS · мобайл'],
+ [['Розробник','HoYoverse (miHoYo), Китай'],['Вихід','2020'],['Популярність','$1 млрд на мобайлі за 171 день, найшвидше на той момент'],['Нагороди','iPhone Game of the Year 2020; The Game Awards 2021, Best Mobile Game']],
+ 'Консольна якість на телефоні і один інтерфейс на три способи керування: дотик, миша, геймпад. Плюс еталонний гача-екран (Wish). Порівняйте в Game UI Database мобільну і PC-версію поруч.',
+ X.gen,'HUD у світі: мінімапа, загін, навички з перезарядкою, поточне завдання.',
+ ['Мінімапа з напрямком погляду.','Загін з чотирьох героїв: перемикання цифрою чи дотиком.','Навичка з перезарядкою і ультимейт з кільцем енергії.','Трекер завдання з відстанню.'],
+ [II('genshin-impact'),['Game UI Database · PC і мобайл поруч','https://www.gameuidatabase.com/gameData.php?id=470%2C1288'],V('Game UI Design: Genshin Impact · 6 хв','x4CNCCDsvgo'),V('Запис UI без коментарів · 41 хв','nGAFGzie428')],
+ 'Сторінка порівняння в Game UI Database показує той самий екран у PC- і мобільній версії. Дуже наочно для адаптивного UI.'),
+g('honkai-star-rail','Honkai: Star Rail','Mobile · PC · PS5','#1e1b4b',mot('planet'),true,['!Best Mobile Game, TGA 2023','Покрокова RPG, гача','PC · PS5 · мобайл'],
+ [['Розробник','HoYoverse, Китай'],['Вихід','2023'],['Популярність','$1,3 млрд на мобайлі за перший рік'],['Нагороди','The Game Awards 2023, Best Mobile Game; iPhone Game of the Year 2023; Google Play Best Game 2023']],
+ 'Покроковий бій з дуже чистою інформаційною архітектурою: черга ходів, слабкості ворогів, спільні очки навичок, ультимейти. Стильний «космічний» UI, який читається навіть на маленькому екрані.',
+ X.hsr,'Бій: черга ходів, вороги зі слабкостями, портрети героїв, очки навичок.',
+ ['Черга ходів зліва. Ультимейт може вклинитись поза чергою.','Слабкості ворога іконками стихій і смуга «міцності».','Очки навичок, спільні на всю команду.','Портрети героїв: заповнення рамки показує готовність ультимейта.'],
+ [II('honkai-star-rail'),V('Запис UI без коментарів · 32 хв','jm5iPu55AQA'),['Сайт гри','https://hsr.hoyoverse.com/']],
+ 'Аналітичного відео про UI гри немає, тож краще пограти самій: гра безкоштовна.')],todo:[]},
+{title:'Mobile · Казино, преміум і бонус',sub:'три різні світи мобільного UI',games:[
+g('slotomania','Slotomania','Mobile · Соціальне казино','#b01e4a',mot('reels'),true,['Соціальне казино','З 2011 року','iOS · Android · Facebook'],
+ [['Розробник','Playtika, Ізраїль'],['Вихід','2011'],['Популярність','понад 70 млн завантажень і понад 2 млн гравців щодня (2021)']],
+ 'Соціальне казино — окремий великий ринок для UI-художників. Тут UI майже все: барабани, виграші, «big win», статуси, бонуси за таймером. Варто знати, як він влаштований, навіть якщо не плануєш тут працювати.',
+ X.slot,'Слот-машина: баланс, ставка, спін і банер великого виграшу.',
+ ['Баланс монет: найбільше число на екрані.','Ставка «мінус-плюс».','Кнопка спіну.','Банер великого виграшу (big win): головна емоційна подія.'],
+ [V('PocketGamer: основи соціального казино · 20 хв','UIonJlnU8NQ'),AS('447553564')],
+ 'Окремого розбору Slotomania немає, відео пояснює жанр загалом. Подивіться, як показано сім рівнів статусу від Bronze до Black Diamond.'),
+g('monument-valley-3','Monument Valley 3','Mobile · PC · консолі','#c0605a',mot('iso'),true,['Номінант BAFTA 2026','Пазл-медитація','мобайл · PC · консолі'],
+ [['Розробник','ustwo games, Велика Британія'],['Вихід','2024 в Netflix Games, з 2025 окремо'],['Нагороди','номінації D.I.C.E. 2025 (Mobile Game of the Year) і BAFTA 2026; перша частина серії отримала Apple Design Award 2014']],
+ 'Найкращий приклад «UI, якого немає»: кнопки замінено механізмами у світі гри. Ідеально для книжкової художниці: композиція, колір і перспектива тут і є інтерфейс.',
+ X.mv,'Рівень: архітектура, героїня, ручка-механізм і пауза.',
+ ['Ручка-механізм: обертаєш її — змінюється архітектура. Інтерактивний елемент, вбудований у світ.','Героїня Нур: куди торкнешся, туди й іде.','Пауза — майже єдина «кнопка» на екрані.','Шлях, що з’являється з неможливої геометрії.'],
+ [GU(2254),V('Making of Monument Valley 3 · 15 хв','pjsLWH0mCVk'),V('Unity: Blurring art and design · 7 хв','5fVdC5hzaHU'),['App Store','https://apps.apple.com/us/app/monument-valley-3/id6443563379']],
+ 'У Steam Тімона є Monument Valley 1 і 2: друга частина ідеальна, щоб пограти руками.'),
+g('duolingo','Duolingo','Не гра · геймифікація','#3f9a12',mot('flame'),true,['!130 млн користувачів на місяць','Бонус: не гра','iOS · Android · веб'],
+ [['Компанія','Duolingo, США'],['Вихід','2012'],['Популярність','близько 130 млн активних користувачів на місяць (2025)'],['Нагороди','Apple iPhone App of the Year 2013']],
+ 'Міст для дизайнера, який приходить не з ігор: ігрові механіки в навчальному продукті. Серія-вогник, ліги, енергія, шлях уроків як мапа рівнів. На співбесіді це аргумент, що механіки утримання універсальні.',
+ X.duo,'Шлях уроків: серія, енергія, вузли уроків і скриня на шляху.',
+ ['Серія днів (streak): найсильніший механізм утримання, з «заморозкою», яку можна купити.','Енергія (раніше серця) обмежує помилки.','Шлях уроків, схожий на мапу рівнів Candy Crush.','Скрині й персонажі на шляху.'],
+ [V('Lenny’s Podcast: Duolingo streaks · 1 год 28 хв','_CCwoQZH5hI'),V('GDC: Lessons from Duolingo · 29 хв','3LUlcTKQ-4Y'),AS('570060128')],
+ 'Подкаст має розділи: 09:58 історія серій, 33:07 дизайн для ясності, 46:59 «заморозка серії», 50:47 баланс монетизації і утримання.')],todo:[]},
+{title:'PC, консолі, інді · для смаку',sub:'ігри, на які дивляться дизайнери',games:[
+g('balatro','Balatro','PC · консолі · мобайл','#17524f',cover.bl,true,['!3 нагороди TGA 2024','Рогалик з покером','Є в Steam Тімона'],
+ [['Розробник','LocalThunk (одна людина), видавець Playstack'],['Вихід','2024, на мобайлі з вересня 2024'],['Популярність','понад 5 млн копій до січня 2025'],['Нагороди','The Game Awards 2024: інді, дебют, мобільна гра; GDC Awards 2025 Game of the Year; BAFTA 2025; Apple Design Award 2025']],
+ 'Найкращий приклад juice за останні роки. Механіка — звичайний покер, але кожна карта гойдається, кожне число вибухає, а рахунок рахується на очах. Гра доводить, що відчуття від інтерфейсу можуть бути половиною задоволення.',
+ bl,'Екран руки. Зверніть увагу на шум і викривлення «старого телевізора» поверх усього: стиль тримається на одному шейдері.',
+ ['Фішки × множник: синє і червоне числа, що ростуть по одному. Підрахунок рахунку — це вистава.','Ряд джокерів: колекція, яка змінює правила. Порядок має значення, їх можна перетягувати.','Вибрані карти піднімаються з руки. Карти гойдаються, нахиляються за курсором і мають вагу.','«Зіграти» і «Скинути»: дві кнопки в тих самих кольорах, що й рахунок. Колір пов’язує дію з результатом.'],
+ [GU(1935),V('Recreating Balatro’s Game Feel · 7 хв','I1dAZuWurw4'),ST(2379780)],
+ 'У відео Mix and Jam є розділи: 02:20 візуальне розділення, 03:47 обертання карт, 04:48 шейдери і полірування.'),
+g('hades','Hades','PC · консолі · iOS','#7a1a1a',mot('flame'),false,['!BAFTA Best Game 2021','Рогалик','PC · консолі · iOS'],
+ [['Розробник','Supergiant Games, США'],['Вихід','2020'],['Популярність','понад 1 млн копій на старті'],['Нагороди','BAFTA 2021: Best Game і Artistic Achievement; The Game Awards 2020: Best Indie; спецвідзнака Hugo, перша для відеогри']],
+ 'Ілюстративний стиль Джен Зі, перенесений в інтерфейс: кожне меню анімоване у своїй темі, портрети в центрі діалогів. Вибір дару бога — зразок картки вибору: рідкість кольором, коротко, ясно, за секунду.',
+ X.hades,'Вибір дару: бог, три варіанти однакової структури, рідкість кольором рамки.',
+ ['Портрет бога: хто пропонує, видно до читання.','Три варіанти з однаковою структурою: іконка, назва, ефект.','Іконка і коротке число ефекту.','Рідкість кольором: звичайний, рідкісний, епічний, героїчний.'],
+ [II('hades','≈480 скрінів'),GU(534),V('Breaking Down the Hades Art Style · 14 хв','abHLAgvhUGs'),ST(1145360)],
+ 'На Interface In Game найбільша категорія — діалоги, сто екранів. Подивіться, як тримається типографіка. У бібліотеці Тімона гри немає.'),
+g('disco-elysium','Disco Elysium','PC · консолі · Android','#3e4a5b',mot('eye'),true,['!4 нагороди TGA 2019','RPG-роман','Є в Steam Тімона'],
+ [['Розробник','ZA/UM'],['Вихід','2019'],['Популярність','понад 5 млн копій'],['Нагороди','The Game Awards 2019: Best Narrative, Best RPG, Best Independent, Fresh Indie; BAFTA 2020: Narrative, Music, Debut']],
+ 'Гра, де UI — це книжка. Діалог іде колонкою, як верстка, 24 навички говорять своїми голосами, а «кабінет думок» — інвентар ідей. Для книжкової художниці, можливо, найважливіша гра в списку.',
+ X.disco,'Діалог: колонка тексту праворуч, світ ліворуч, голоси навичок і перевірки з шансом.',
+ ['Колонка діалогу праворуч: текст як верстка, світ ліворуч.','Голоси навичок з назвою, виділеною кольором: внутрішній діалог.','Перевірка навички з відсотком шансу.','Нумеровані варіанти відповіді.'],
+ [GU(374),V('Disco Elysium Mobile: як портувати шедевр · 30 хв','weunqYNXy24'),ST(632470)],
+ 'У відео про мобільну версію є розділи: 11:16 UI і діалоги, 14:39 арт. Гарний урок адаптації складного UI під телефон.'),
+g('into-the-breach','Into the Breach','PC · Switch · мобайл','#1f3b4d',mot('grid'),true,['!GDC Awards 2019, Best Design','Тактика','Є в Steam Тімона'],
+ [['Розробник','Subset Games'],['Вихід','2018'],['Нагороди','The Game Awards 2018: Best Strategy; BAFTA 2019: Original Property; GDC Awards 2019: Best Design']],
+ 'Мабуть, найчистіший ігровий UI в історії. Гра наперед показує, куди вдарить кожен ворог, і гравець розв’язує задачу, а не вгадує. Правило авторів: жертвувати класними ідеями заради ясності.',
+ X.itb,'Бій: атаки ворогів показані наперед, енергомережа, підказка клітинки.',
+ ['Стрілка атаки ворога видна ще до твого ходу.','Енергомережа: «здоров’я» всієї місії однією смугою.','Підказка клітинки при наведенні.','Порядок дій ворогів цифрами.'],
+ [II('into-the-breach'),GU(483),V('GDC: Into the Breach Design Postmortem · 59 хв','s_I07Iq_2XM'),V('Is this a perfect UI? · 16 хв','aycrZ99vqhw'),ST(590380)],
+ 'У доповіді GDC є розділ «UI Guided Design»: частину механік підлаштували під інтерфейс, а не навпаки.'),
+g('dave-the-diver','Dave the Diver','PC · консолі · мобайл','#0e6fa0',mot('wave'),true,['!BAFTA 2024, Game Design','Пригода + менеджмент','Є в Steam Тімона'],
+ [['Розробник','Mintrocket (Nexon), Південна Корея'],['Вихід','2023'],['Популярність','понад 5 млн копій']],
+ 'Дві гри в одній: вдень пірнання, вночі суші-бар, і в кожної свій UI. Піксельний арт поверх 3D, міні-інтерфейси, внутрішньоігровий смартфон як меню. Дуже «мобільна» естетика в PC-грі.',
+ X.dave,'Пірнання: кисень, глибина, вага вантажу і телефон Дейва.',
+ ['Кисень — водночас здоров’я і таймер пірнання.','Глибина.','Вага вантажу: обмеження, яке змушує вирішувати.','Телефон Дейва: меню у вигляді смартфона.'],
+ [V('candlesan: дизайн-секрети Dave the Diver · 11 хв','V9SpGLY2iBM'),ST(1868140)],
+ 'У відео є розділи: 01:30 гарпун, 03:16 перевантаження, 07:10 ризик і нагорода, 08:32 ресторан.'),
+g('inscryption','Inscryption','PC · консолі','#3b2a1d',mot('cards'),true,['!GDC 2022 Game of the Year','Карткова гра-хорор','Є в Steam Тімона'],
+ [['Розробник','Daniel Mullins Games, Канада, видавець Devolver Digital'],['Вихід','2021'],['Популярність','понад 1 млн копій до січня 2022'],['Нагороди','GDC Awards 2022: Game of the Year; IGF 2022: Seumas McNally Grand Prize; BAFTA: Game Design']],
+ 'Діегетичний UI в чистому вигляді: рахунок шкоди — ваги з зубами на столі, кінець ходу — дзвоник, свічки замість життів. І кожен акт гри має інший візуальний стиль.',
+ X.insc,'Стіл: ваги, ряди карт, дзвоник і свічки.',
+ ['Ваги: рахунок як фізичний предмет.','Ряди карт на столі.','Дзвоник кінця ходу.','Свічки замість смуги життів.'],
+ [V('Inscryption: огляд від розробника · 3 хв','-Hcx2-8yE8A'),V('Inscryption: аналіз геймдизайну · 1 год 55 хв','fB8n0JyiO88'),ST(1092790)],
+ 'Окремого розбору UI немає, тож краще пограти перший акт: години вистачить.'),
+g('persona-5-royal','Persona 5 Royal','PC · консолі','#c4001a',mot('slash'),false,['!Best RPG, TGA 2017','JRPG','PC · консолі'],
+ [['Розробник','P-Studio (Atlus), видавець Sega'],['Вихід','2019 в Японії, 2020 у світі'],['Популярність','8,6 млн копій Royal до березня 2026'],['Нагороди','The Game Awards 2017: Best RPG (оригінальна Persona 5)']],
+ 'Найвідоміший «стильний» UI в іграх: колаж з рваної типографіки, червоний-чорний-білий, усе під кутом. При цьому меню відкриваються миттєво: Atlus зробила для цього власний інструмент. Еталон того, як стиль і швидкість уживаються разом.',
+ X.p5,'Бойове меню: пункти під кутом, колажна типографіка, портрети героїв.',
+ ['Меню під кутом: кожен пункт як вирізка.','Колажна типографіка з різних шрифтів.','Кнопки контролера прямо в меню.','Портрети героїв зі смугами HP і SP.'],
+ [GU(618),V('The Secret to Persona 5’s Unique Aesthetic · 7 хв','dojC4bLoeIA'),[yt+'Чому меню Persona 5 миттєві · 1 хв','https://www.youtube.com/shorts/LGyj0VAgsI0'],ST(1687950)],
+ 'Шорт переказує доповідь UI-директора Atlus на конференції CEDEC про те, як меню роблять без затримок.'),
+g('dead-space','Dead Space','PC · консолі','#1b2a2f',mot('wave'),false,['!Еталон діегетичного UI','Хорор','2008 і рімейк 2023'],
+ [['Розробник','EA Redwood Shores (2008), Motive Studio (рімейк 2023)'],['Вихід','2008 і 2023'],['Нагороди','2008: BAFTA за музику і звук, D.I.C.E. Action Game of the Year']],
+ 'Гру цитують у кожній лекції про діегетичний UI. Здоров’я світиться на хребті скафандра, набої — на зброї, інвентар — голограма у світі, і меню не ставить гру на паузу. Рімейк 2023 зберіг підхід і додав доступність.',
+ X.ds,'Герой зі спини: смуга здоров’я на хребті, стазис, набої на зброї, голографічне меню.',
+ ['Смуга здоров’я на хребті костюма.','Стазис півколом поруч.','Лічильник набоїв на зброї, видно тільки коли вона піднята.','Голографічний інвентар у просторі.'],
+ [['GDC Vault: The Evolution of the Dead Space UI','https://gdcvault.com/play/1018819/Crafting-Destruction-The-Evolution-of'],V('The UI design of Dead Space 2023 · 14 хв','1wN3aNQ4Gdk'),V('GMTK: The Power of Video Game HUDs · 16 хв','4Bv45aPMGyI'),GU(1679),ST(1693980)],
+ 'Розбір рімейку має розділи: 01:28 діегетичний інтерфейс, 03:48 система кольорів, 05:42 голографічний інвентар. У відео GMTK: 08:36 діегетичний HUD.'),
+g('ghost-of-tsushima','Ghost of Tsushima','PS · PC','#8f2d2d',mot('wave'),true,['!TGA 2020, Best Art Direction','Відкритий світ','Є в Steam Тімона'],
+ [['Розробник','Sucker Punch, видавець Sony'],['Вихід','2020'],['Популярність','понад 13 млн копій'],['Нагороди','The Game Awards 2020: Best Art Direction; D.I.C.E.: арт-дирекція; GDC Awards: Best Visual Art']],
+ 'Інтерфейс, який майже прибрали. Замість компаса і маркерів — вітер, що гне траву в бік цілі, птахи і лиси. Плейтести показали, що гравці дивляться на UI замість світу, і студія це змінила.',
+ X.got,'Світ майже без HUD: вітер показує шлях, птахи ведуть до таємниць.',
+ ['Вітер у траві й листі показує напрямок.','Мінімальний HUD з’являється тільки в бою.','Птахи й лиси ведуть до таємниць.','Ціль задають на мапі, далі веде світ.'],
+ [['GDC Vault: Exploration in Ghost of Tsushima','https://gdcvault.com/play/1027399/Exploration-in-Ghost-of-Tsushima'],II('ghost-of-tsushima','70 скрінів'),GU(292),V('GDC: Simulating Wind · 29 хв','d61_o4CGQd8'),ST(2215430)],
+ 'Доповідь «Exploration in Ghost of Tsushima» безкоштовна на GDC Vault і пояснює рішення прибрати HUD.'),
+g('hi-fi-rush','Hi-Fi Rush','PC · Xbox · PS5','#d8457b',mot('star'),true,['!BAFTA 2024, Animation','Ритм-екшн','Є в Steam Тімона'],
+ [['Розробник','Tango Gameworks, видавець Bethesda'],['Вихід','2023'],['Популярність','3 млн гравців до серпня 2023'],['Нагороди','BAFTA 2024: Animation; The Game Awards 2023: Best Audio Design']],
+ 'Інтерфейс у ритмі: усе у світі рухається в такт музиці, кіт-робот 808 блимає на долю, рейтинги комбо вилітають як у коміксі. Приклад того, як UI і анімація працюють як одне ціле.',
+ X.hfr,'Бій: смуги в комікс-стилі, підказка ритму, рейтинг комбо, панелі.',
+ ['Смуга здоров’я в комікс-стилі.','Підказка ритму: кіт 808 і опційна смуга долей.','Рейтинг комбо з літерою.','Комікс-панелі в переходах і катсценах.'],
+ [II('hi-fi-rush'),GU(1678),V('How to really use rhythm in games · 11 хв','1NSX_Aita7Y'),V('GDC: 3D Toon Rendering in Hi-Fi Rush · 58 хв','gdBACyIOCtc'),ST(1817230)],
+ 'Відео про ритм має розділи: 01:02 ритм як структура, 07:34 ритм як відчуття.'),
+g('destiny-2','Destiny 2','PC · консолі','#2b2f4a',mot('planet'),true,['!Пік 316 тис. гравців у Steam','Шутер-сервіс','Безкоштовна'],
+ [['Розробник','Bungie, США'],['Вихід','2017'],['Популярність','рекорд одночасних гравців у Steam 316 651 (лютий 2023)']],
+ 'Найкращий приклад UI великої live-service гри: «Режисер» (Director) — мапа планет замість меню, тонкий чистий HUD і тисячі можливих бафів. Bungie відкрито пише, як змінює HUD, тож видно процес.',
+ X.d2,'HUD: радар, зброя з набоями, здібності з перезарядкою, смуга супер-здібності.',
+ ['Радар у куті.','Зброя з набоями, активна підсвічена.','Здібності з перезарядкою.','Смуга супер-здібності.'],
+ [II('destiny-2','87 скрінів'),GU(175),V('UI: The Director (Destiny 2) · 30 хв','XYNGUyeHarU'),V('Game UX Summit: UX Lessons on Destiny · 30 хв','bWYplcb3fgo'),ST(1085660)],
+ 'Доповідь з Game UX Summit — від UI-дизайнерки Bungie, про першу Destiny, але принципи ті самі.')],todo:[]}]};
+window.RES=[
+['Game UI Database','Понад 55 000 скрінів і відео з приблизно 1 300 ігор. Фільтри за типом екрана, кольором, платформою. Створив UI-художник Edd Coates.','https://www.gameuidatabase.com/','Відкрити першою'],
+['Interface In Game','Бібліотека скрінів за елементами: меню, HUD, магазин, статистика. Більше PC і консолей, ніж мобайлу.','https://interfaceingame.com/','База скрінів'],
+['The Game UI Bible','Книжка Edd Coates (Lost in Cult) про історію і ремесло ігрового UI. Видання, яке оцінить книжковий графік.','https://aftermath.site/game-ui-bible-database-book-lost-in-cult-edd-coates/','Книжка'],
+['The Gamer’s Brain','Celia Hodent, колишня директорка UX в Epic Games. Як мозок гравця сприймає інтерфейс. Основа ігрового UX.','https://www.routledge.com/The-Gamers-Brain-How-Neuroscience-and-UX-Can-Impact-Video-Game-Design/Hodent/p/book/9780367638184','Книжка'],
+['Juice it or lose it','Класична доповідь 2012 року: проста гра крок за кроком стає «соковитою». Після неї слово juice стає зрозумілим назавжди.','https://www.youtube.com/watch?v=Fy0aCDmgnxg','Відео · 15 хв'],
+['GDC Vault','Архів доповідей Game Developers Conference. Шукайте «UI» і «UX». Частина доповідей безкоштовна.','https://www.gdcvault.com/','Доповіді'],
+['Game Maker’s Toolkit','Канал Марка Брауна про геймдизайн. Не про UI напряму, але вчить думати як геймдизайнер.','https://www.youtube.com/@GMTK','YouTube'],
+['Figma Community','Безкоштовні UI-кіти ігор: подивитись, як інші студії організовують компоненти і стани.','https://www.figma.com/community/search?resource_type=mixed&sort_by=relevancy&query=game%20ui','Файли'],
+['Warren Winters','Короткі уроки, як намалювати ігрові кнопки, плашки і рамки у Figma. Для другого тижня.','https://www.youtube.com/results?search_query=Warren+Winters+Figma+Game+UI','YouTube']];
+}
+</script>
+<script>
+{
+const KEY='gameui7';
+let st={};
+try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){st={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chk=(id,label)=>`<label class="chk"><input type="checkbox" data-k="${id}"${st[id]?' checked':''}>${label}</label>`;
+
+/* plan */
+const days=[
+['Основи','Глава 1 цілком. Відкрити Game UI Database, погортати 20 хвилин без мети.'],
+['Словник і ремесло','Глави 2 і 3. Для кожного патерну знайти приклад у телефоні, ремесло прочитати з олівцем.'],
+['Мобільний казуал','Match-3, merge, casual social. Встановити 4–5 ігор, по 15 хвилин у кожній.'],
+['Midcore і колекції','Стратегії, картки, гача. Дивитись магазин, battle pass, івенти.'],
+['Для смаку','PC, консолі, інді. Глава 5: розібрати вголос два екрани за шаблоном.'],
+['Руками, частина 1','Balatro, Into the Breach, Monument Valley. Робити власні скріни.'],
+['Руками, частина 2','Dave the Diver, Mahjong Soul, Disco Elysium. Скріни в мудборд.']];
+document.getElementById('days').innerHTML=days.map((d,i)=>`<div class="day${i>4?' hands':''}"><span class="d">${i+1}</span><h3>${d[0]}</h3><p>${d[1]}</p>${chk('day'+(i+1),'Готово')}</div>`).join('');
+
+/* patterns */
+const pats=[
+['Навігація','Lobby / Main screen','головний екран','Точка, звідки починається кожна сесія: головна дія, валюти, івенти, оффери.','Royal Match, Brawl Stars'],
+['Навігація','Tab bar','нижня навігація','Чотири-п’ять розділів внизу, у зоні великого пальця. Центральна вкладка зазвичай головна.','Clash Royale, Marvel Snap'],
+['Навігація','Pop-up / Modal','спливне вікно','Вікно поверх екрана з однією задачею. Основний «будівельний блок» мобільних ігор.','майже всі мобільні ігри'],
+['Навігація','Settings','налаштування','Звук, мова, акаунт, доступність. Нудний, але обов’язковий екран, на тестовому часто просять саме його.','Hades, Ghost of Tsushima'],
+['HUD','Health / Resource bar','смуга здоров’я, ресурсу','Число, показане як довжина. Часто з «тінню» втрати, що наздоганяє основну смугу.','Hades, Clash Royale'],
+['HUD','Currency counter','лічильник валюти','Soft- і hard-валюта у верхньому куті, з плюсом для переходу в магазин.','Royal Match, Monopoly GO!'],
+['HUD','Buffs & debuffs','бафи і дебафи','Іконки тимчасових ефектів: посилення чи ослаблення. Часто з таймером-кільцем.','Hades, Destiny 2'],
+['HUD','Cooldown','перезарядка','Затемнення, що «відкручується» по колу, поки здібність недоступна.','Brawl Stars, Destiny 2'],
+['HUD','Damage numbers','числа шкоди','Цифри, що вилітають із цілі. Розмір і колір показують силу удару і крит.','Balatro, Hades'],
+['HUD','Minimap / Compass','мінімапа, компас','Де я і куди йти. В іграх зі смаком її прибирають на користь підказок у світі.','Ghost of Tsushima, Destiny 2'],
+['Колекції','Card','картка','Персонаж чи предмет на картці: арт, вартість, сила, рідкість. Головний компонент карткових ігор.','Marvel Snap, Clash Royale'],
+['Колекції','Rarity','рідкість','Колірний код цінності: сірий, зелений, синій, фіолетовий, золотий. Гравці читають його миттєво.','Genshin Impact, Brawl Stars'],
+['Колекції','Inventory grid','інвентар','Сітка комірок з предметами, сортуванням і фільтрами. Тест на щільність інформації.','Stardew Valley, Genshin Impact'],
+['Колекції','Tooltip','підказка','Деталі при наведенні чи довгому натисканні. Дозволяє тримати екран чистим.','Balatro, Into the Breach'],
+['Колекції','Collection book','колекція','Альбом знайденого з порожніми місцями. Порожні комірки самі мотивують збирати.','Marvel Snap, Pokémon TCG Pocket'],
+['Прогрес','XP bar / Level','досвід і рівень','Смуга, що заповнюється, і «level up» з фанфарами. Найпростіше відчуття росту.','Brawl Stars, Duolingo'],
+['Прогрес','Saga map','мапа рівнів','Шлях із пронумерованих рівнів. Видно, скільки пройдено і що попереду.','Candy Crush Saga'],
+['Прогрес','Battle pass','батл-пас','Сезонна стрічка нагород: безкоштовна лінія і платна. Головна механіка утримання і доходу.','Clash Royale, Brawl Stars'],
+['Прогрес','Daily rewards','щоденні нагороди','Календар за вхід підряд. Пропуск дня скидає серію, тож повертатись хочеться щодня.','Coin Master, AFK Journey'],
+['Прогрес','Quests / Missions','квести, завдання','Список коротких цілей на день чи тиждень з прогрес-барами.','Marvel Snap, Whiteout Survival'],
+['Прогрес','Streak','серія','Лічильник днів чи перемог поспіль. Страх втратити серію утримує сильніше за нагороду.','Duolingo, Royal Match'],
+['Монетизація','Shop','магазин','Вітрина паків, валют, скінів. Вкладки, бейджі «вигідно», ціни в локальній валюті.','Brawl Stars, Genshin Impact'],
+['Монетизація','Offer','оффер','Пропозиція з таймером і «старою» перекресленою ціною. З’являється в момент найбільшої потреби.','Royal Match, Monopoly GO!'],
+['Монетизація','Starter pack','стартовий пак','Перша дуже вигідна покупка. Мета — перетворити гравця на платника хоча б раз.','Clash of Clans, Whiteout Survival'],
+['Монетизація','Rewarded ad','реклама за нагороду','Кнопка «подивись рекламу — отримай бонус». Гравець вирішує сам.','Block Blast, Travel Town'],
+['Монетизація','Gacha banner','баннер гачі','Лотерея персонажів з оголошеними шансами і гарантією через N спроб.','Genshin Impact, Honkai: Star Rail'],
+['Монетизація','Out of moves','«ходи скінчились»','Найсильніший момент продажу в казуалі: ти майже виграла, +5 ходів за монети.','Royal Match, Candy Crush Saga'],
+['Фідбек','Reward reveal','відкриття нагороди','Скриня, пак, конверт. Пауза перед результатом, світіння, рідкість видно до відкриття.','Pokémon TCG Pocket, Clash Royale'],
+['Фідбек','Win / Lose screen','екран перемоги, поразки','Підсумок сесії: зірки, нагороди, наступний крок. На поразці — м’яко, з пропозицією спробувати ще.','Royal Match, Marvel Snap'],
+['Фідбек','Notification badge','бейдж','Червона крапка з числом: «тут щось нове». Сильний інструмент, легко перевантажити.','Brawl Stars, AFK Journey'],
+['Фідбек','Toast','тост','Коротке повідомлення, що з’являється і зникає саме: «квест виконано».','Destiny 2, Duolingo'],
+['Онбординг','Tutorial hand','рука-підказка','Анімована рука показує, куди натиснути. Все інше затемнено.','Royal Match, Travel Town'],
+['Онбординг','Progressive unlock','поступове відкриття','Розділи меню відкриваються з рівнем, щоб новачок не потонув у кнопках.','Clash of Clans, AFK Journey'],
+['Жести','Tap / Long press','натискання, довге натискання','Тап — дія, довге натискання — деталі. Базова граматика сенсорних ігор.','Marvel Snap, Balatro'],
+['Жести','Swipe / Drag','свайп, перетягування','Перетягнути картку на поле, свайпнути фішку. Важить, як об’єкт «прилипає» і повертається.','Candy Crush Saga, Marvel Snap'],
+['Жести','Virtual joystick','віртуальний джойстик','Кругла зона під лівим пальцем для руху. З’являється там, де торкнулась.','Brawl Stars, Genshin Impact'],
+['Жести','Slider / Knob','повзунок, регулятор','Плавний вибір значення: гучність, кількість, сила. В іграх часто з характерною формою.','Monument Valley, налаштування будь-якої гри']];
+const cats=['Усі',...new Set(pats.map(p=>p[0]))];
+let cat='Усі';
+const chipsEl=document.getElementById('chips');
+chipsEl.innerHTML=cats.map(c=>`<button type="button" aria-pressed="${c===cat}">${c}</button>`).join('')+'<input class="search" id="q" type="search" placeholder="Пошук: shop, бар, картка…" aria-label="Пошук патерну">';
+const demo=`<article class="pat demo"><span class="c">Фідбек · спробуйте</span><h3>Juice</h3><span class="ua">«соковитість», відчутна відповідь на дію</span><p>Дві однакові кнопки з однаковою логікою: обидві додають 10 монет. Різниця тільки в фідбеку. Саме цим відрізняється «дешевий» UI від того, який хочеться натискати.</p><div class="juice"><div><small>Без juice</small><span class="coins"><i></i><b id="c1">100</b></span><button class="btn flat" id="b1" type="button">Забрати</button></div><div><small>З juice</small><span class="coins"><i></i><b id="c2">100</b></span><button class="btn jj" id="b2" type="button">Забрати</button></div></div></article>`;
+const renderPats=()=>{
+ const q=(document.getElementById('q')?.value||'').trim().toLowerCase();
+ const list=pats.filter(p=>(cat==='Усі'||p[0]===cat)&&(!q||p.join(' ').toLowerCase().includes(q)));
+ const html=list.map(p=>`<article class="pat"><span class="c">${p[0]}</span><h3>${p[1]}</h3><span class="ua">${p[2]}</span><p>${p[3]}</p><span class="ex"><b>Де дивитись:</b> ${p[4]}</span></article>`);
+ if(!q&&(cat==='Усі'||cat==='Фідбек'))html.splice(cat==='Усі'?1:0,0,demo);
+ document.getElementById('pats').innerHTML=html.join('')||'<p class="small" style="background:var(--bg);padding:16px;margin:0">Нічого не знайдено. Спробуйте англійську назву.</p>';
+ bindJuice();
+};
+chipsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;chipsEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderPats()});
+chipsEl.addEventListener('input',e=>{if(e.target.id==='q')renderPats()});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function bindJuice(){
+ const b1=document.getElementById('b1'),b2=document.getElementById('b2');if(!b1)return;
+ b1.onclick=()=>{const c=document.getElementById('c1');c.textContent=+c.textContent+10};
+ b2.onclick=()=>{
+  const c=document.getElementById('c2'),box=b2.parentElement,start=+c.textContent,end=start+10;
+  if(reduce){c.textContent=end;return}
+  const br=b2.getBoundingClientRect(),cr=c.getBoundingClientRect(),xr=box.getBoundingClientRect();
+  for(let i=0;i<6;i++){
+   const f=document.createElement('span');f.className='fly';box.appendChild(f);
+   const x0=br.left-xr.left+br.width/2-8+(Math.random()*60-30),y0=br.top-xr.top;
+   f.animate([{transform:`translate(${x0}px,${y0}px) scale(.6)`},{transform:`translate(${x0+(Math.random()*40-20)}px,${y0-40}px) scale(1.1)`,offset:.35},{transform:`translate(${cr.left-xr.left-24}px,${cr.top-xr.top}px) scale(.7)`}],{duration:520+i*70,easing:'cubic-bezier(.5,0,.3,1)'}).onfinish=()=>{f.remove();c.textContent=Math.min(end,+c.textContent+2);c.parentElement.classList.remove('pop');void c.offsetWidth;c.parentElement.classList.add('pop')};
+  }
+ };
+}
+renderPats();
+
+/* games */
+const G=window.GAMES||{sections:[]};
+const sch={};
+const card=g=>`<article class="card" id="${g.id}">
+<div class="cover" style="background:${g.bg}">${g.art||''}<span class="s">${g.genre}</span><span class="t">${g.name}</span></div>
+<div class="info"><h3>${g.name}</h3><div class="tags">${g.tags.map(t=>`<span${t[0]==='!'?' class="hot"':''}>${t.replace(/^!/,'')}</span>`).join('')}</div>
+<dl>${g.facts.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl><p class="why">${g.why}</p></div>
+<figure class="scheme" style="margin:0">${g.scheme}<figcaption class="cap">${g.cap}</figcaption></figure>
+<div class="links">${g.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join('')}${g.note?`<p class="small">${g.note}</p>`:''}</div>
+<ol class="look">${g.look.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>
+<div class="marks">${chk(g.id+'-seen','Подивилась')}${g.play?chk(g.id+'-played','Пограла'):''}</div>
+</article>`;
+document.getElementById('glist').innerHTML=G.sections.map(s=>`<div class="genre"><h3>${s.title}</h3><span>${s.sub}</span></div>${s.games.map(card).join('')}${s.todo&&s.todo.length?`<div class="todo">${s.todo.map(t=>`<span>${t}</span>`).join('')}</div>`:''}`).join('');
+
+/* craft: mini drawings in one ink on gold */
+const k='stroke="#111" stroke-width="2"',kf=`fill="none" ${k}`,w='fill="#fff"',d='fill="#111"';
+const sv=b=>`<svg viewBox="0 0 200 110" aria-hidden="true">${b}</svg>`;
+const tx=(x,y,s,z=9)=>`<text x="${x}" y="${y}" font-size="${z}" font-family="Onest,sans-serif" font-weight="700" fill="#111" text-anchor="middle">${s}</text>`;
+const craft=[
+['9-slice','дев’ять частин',sv(`<rect x="8" y="26" width="54" height="54" rx="8" ${w} ${k}/><path d="M24 26v54M46 26v54M8 42h54M8 64h54" stroke="#ff3b30" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M70 53h14l-4-4m4 4-4 4" ${kf}/><rect x="92" y="14" width="100" height="80" rx="8" ${w} ${k}/><path d="M108 14v80M176 14v80M92 30h100M92 78h100" stroke="#ff3b30" stroke-width="1.5" stroke-dasharray="3 2"/>${[[92,14],[176,14],[92,78],[176,78]].map(([x,y])=>`<rect x="${x}" y="${y}" width="16" height="16" fill="#111" opacity=".25"/>`).join('')}${tx(142,58,'центр тягнеться')}`),'Рамку ріжуть на дев’ять частин. Кути не змінюються, краї тягнуться в один бік, центр — в обидва. Одна маленька картинка рамки обслуговує вікна будь-якого розміру.','<b>У Figma:</b> малюйте рамку так, щоб у краях і центрі не було деталей, які спотворяться. Межі зрізів (borders) вкажіть у специфікації.'],
+['Tile і stretch','повторити чи розтягнути',sv(`${tx(26,30,'stretch')}<rect x="50" y="16" width="140" height="24" rx="4" ${w} ${k}/>${[0,1,2].map(i=>`<ellipse cx="${73+i*46}" cy="28" rx="19" ry="7" fill="#111" opacity=".3"/>`).join('')}${tx(26,80,'tile')}<rect x="50" y="66" width="140" height="24" rx="4" ${w} ${k}/>${Array.from({length:9},(_,i)=>`<circle cx="${58+i*15.5}" cy="78" r="6" fill="#111" opacity=".3"/>`).join('')}`),'Частини 9-slice або фон можна не розтягувати, а повторювати. Розтягнутий візерунок деформується, повторений лишається чистим. Так роблять дерев’яні дошки, мотузки, орнаменти.','<b>Порада:</b> візерунок для tile має бути безшовним (seamless): правий край продовжує лівий.'],
+['Wrap і clamp','що робити за краєм текстури',sv(`${[0,1].map(j=>`<g transform="translate(${10+j*98} 14)"><rect x="0" y="0" width="84" height="84" fill="#fff" ${k}/><rect x="28" y="28" width="28" height="28" fill="none" stroke="#ff3b30" stroke-width="2"/>${j===0?Array.from({length:9},(_,i)=>`<circle cx="${14+(i%3)*28}" cy="${14+((i/3)|0)*28}" r="7" fill="#111" opacity="${i===4?1:.3}"/>`).join(''):`<circle cx="42" cy="42" r="7" fill="#111"/><path d="M28 42H0M56 42h28M42 28V0M42 56v28" stroke="#111" stroke-width="6" opacity=".3"/>`}</g>`).join('')}${tx(52,108,'wrap / repeat')}${tx(150,108,'clamp')}`),'Режим текстури на краях. Wrap повторює картинку, як шпалери. Clamp тягне крайній піксель далі. Важливо для фонів, що прокручуються, і для смуг прогресу.','<b>Ознака помилки:</b> на краю спрайта з’явилась тонка смужка з протилежного боку. Це wrap там, де мав бути clamp.'],
+['Anchors і pivot','прив’язка і точка опори',sv(`<rect x="40" y="8" width="120" height="94" rx="10" ${w} ${k}/><rect x="126" y="18" width="24" height="24" rx="5" fill="#ff3b30"/><path d="M152 16l6-6M156 16h4v-4" stroke="#111" stroke-width="2" fill="none"/><path d="M150 30h8M138 42v8" stroke="#111" stroke-dasharray="2 2"/><g transform="rotate(-18 80 66)"><rect x="62" y="48" width="36" height="36" rx="6" fill="#ffc800" ${k}/></g><circle cx="80" cy="66" r="4" fill="#111"/>${tx(80,98,'pivot',8)}${tx(118,60,'anchor ↗',8)}`),'Anchor визначає, до чого прив’язаний елемент: до кута, центру чи розтягується разом з екраном. Pivot — точка, навколо якої елемент обертається і масштабується.','<b>У Figma:</b> constraints — це майже те саме, що anchors у Unity. Хрестик «закрити» кріпиться до правого верхнього кута, а не до центру.'],
+['Safe area','безпечна зона',sv(`<rect x="60" y="4" width="80" height="102" rx="14" ${w} ${k}/><rect x="86" y="8" width="28" height="8" rx="4" ${d}/><rect x="84" y="98" width="32" height="3" rx="1.5" ${d}/><rect x="66" y="20" width="68" height="74" rx="4" fill="none" stroke="#ff3b30" stroke-width="2" stroke-dasharray="4 3"/>${tx(100,60,'кнопки тут',8)}${tx(30,40,'фон',9)}${tx(30,52,'до краю',9)}${tx(170,40,'текст і',9)}${tx(170,52,'кнопки',9)}${tx(170,64,'всередині',9)}`),'Частина екрана без вирізу камери, заокруглених кутів і смужки «додому». Фон іде на весь екран, а все, на що натискають і що читають, тримається всередині.','<b>У Figma:</b> зробіть рамки з позначеною safe area для iPhone з вирізом і для планшета. Перевіряйте макет на обох.'],
+['Співвідношення сторін','від 4:3 до 20:9',sv(`<rect x="70" y="20" width="60" height="80" ${kf} stroke-dasharray="4 3"/><rect x="82" y="6" width="36" height="98" ${kf}/><rect x="56" y="30" width="88" height="66" fill="none" stroke="#ff3b30" stroke-width="2"/>${tx(100,108,'20:9 · 16:9 · 4:3',8)}`),'Та сама гра працює на вузькому телефоні і на квадратнішому планшеті. Макет роблять на базовій роздільності (reference resolution), а рушій масштабує. Треба знати, що станеться з краями на іншому екрані.','<b>Порада:</b> вирішіть заздалегідь, що розтягується (фон, порожні поля), а що ні (кнопки, текст).'],
+['@1x, @2x, @3x','чому експортують утричі більше',sv(`${[1,2,3].map((s,i)=>`<g transform="translate(${18+[0,30,80][i]} ${70-s*14})"><rect width="${s*14}" height="${s*14}" rx="${s*3}" fill="#ff3b30" ${k}/></g>`).join('')}${tx(25,94,'@1x')}${tx(62,94,'@2x')}${tx(119,94,'@3x')}<rect x="160" y="40" width="30" height="30" fill="#fff" ${k}/><path d="M160 40h10v10h-10zM180 60h10v10h-10z" fill="#111" opacity=".35"/>${tx(175,94,'збільшене ×',8)}`),'Figma рахує в точках, а екрани телефонів мають 2–3 пікселі на точку. Гру збирають з одного найбільшого набору, рушій зменшує картинки під пристрій. Зменшення не псує якість, збільшення дає «мило».','<b>У Figma:</b> малюйте на цілих точках, тоді і @2x, і @3x будуть чіткими. Експортну роздільність погодьте з командою на старті.'],
+['PNG, JPG, PSD, SVG','формати і навіщо кожен',sv(`${[['PNG',0],['JPG',1],['PSD',2],['SVG',3]].map(([n,i])=>`<g transform="translate(${8+i*48} 12)"><path d="M0 0h28l12 12v58H0z" fill="#fff" ${k}/>${i===0?'<path d="M6 18h8v8H6zM22 18h8v8h-8zM14 26h8v8h-8zM6 34h8v8H6zM22 34h8v8h-8z" fill="#111" opacity=".25"/>':i===1?'<rect x="6" y="18" width="28" height="24" fill="#111" opacity=".5"/><path d="M6 30h28" stroke="#fff" stroke-width="3" stroke-dasharray="4 3"/>':i===2?[0,1,2].map(j=>`<rect x="${6+j*3}" y="${18+j*7}" width="24" height="14" fill="${j===2?'#ff3b30':'#fff'}" ${k}/>`).join(''):'<path d="M6 40C12 16 28 16 34 40" fill="none" stroke="#111" stroke-width="2.5"/><circle cx="6" cy="40" r="2.5"/><circle cx="34" cy="40" r="2.5"/>'}${tx(20,62,n,10)}</g>`).join('')}`),'PNG: без втрат і з прозорістю, основний формат UI-спрайтів. JPG: без прозорості, з артефактами, тільки для великих непрозорих фонів. PSD/PSB: робочий файл з шарами, Unity вміє імпортувати його шарами для анімації. SVG: рушії підтримують обмежено, в гру зазвичай ідуть растри.','<b>Важливо:</b> вагу в грі визначає не формат файлу, а стиснення текстур рушієм (ASTC, ETC2). Віддавайте PNG без втрат, стисне рушій.'],
+['Стиснення і бендинг','сходинки на градієнтах',sv(`<defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#111"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><rect x="10" y="14" width="180" height="32" fill="url(#gg)" ${k}/>${Array.from({length:6},(_,i)=>`<rect x="${10+i*30}" y="62" width="30" height="32" fill="#111" opacity="${1-i*.18}"/>`).join('')}<rect x="10" y="62" width="180" height="32" ${kf}/>`),'Рушій стискає текстури для відеокарти. Плавні градієнти на великих площах розпадаються на сходинки (banding), тонкі напівпрозорі ефекти брудняться.','<b>Порада:</b> додайте в градієнт ледь помітний шум (dithering) і перевіряйте вигляд у білді, а не тільки у Figma.'],
+['Атлас і відступи','усе дрібне на одному аркуші',sv(`<rect x="50" y="4" width="100" height="100" fill="#fff" ${k}/>${[[54,8,40,24],[98,8,48,24],[54,36,28,28],[86,36,28,28],[118,36,28,40],[54,68,60,32],[118,80,28,20]].map(([x,y,ww,h])=>`<rect x="${x}" y="${y}" width="${ww}" height="${h}" fill="#ff3b30" opacity=".75"/>`).join('')}${tx(176,40,'2048',9)}${tx(176,52,'px',9)}${tx(24,40,'відступ',8)}${tx(24,52,'2–4 px',8)}`),'Дрібні спрайти пакують на один аркуш, зазвичай 1024 або 2048 пікселів (степені двійки). Так гра малює екран за менше викликів відеокарти (draw calls). Між спрайтами лишають відступ 2–4 px, інакше при масштабуванні «підтікають» сусіди.','<b>Порада:</b> групуйте атласи за екранами. Усе для магазину — на одному аркуші, щоб магазин не тягнув за собою пів гри.'],
+['Антиаліасинг і піксельна сітка','чому край стає «милом»',sv(`${[0,1].map(j=>`<g transform="translate(${16+j*96} 10)">${Array.from({length:36},(_,i)=>`<rect x="${(i%6)*12}" y="${((i/6)|0)*12}" width="12" height="12" fill="${j===0?((i%6)===2||(i%6)===3?'#888':'#fff'):((i%6)===2?'#111':'#fff')}" stroke="#111" stroke-width=".5" opacity="${j===0&&((i%6)===2||(i%6)===3)?.7:1}"/>`).join('')}</g>`).join('')}${tx(52,100,'x = 24,5')}${tx(148,100,'x = 24')}`),'Якщо край елемента стоїть на половині пікселя, рушій розмазує його на два сірі пікселі. Тонка лінія стає блідою і розмитою, текст «пливе».','<b>У Figma:</b> увімкніть Snap to pixel grid, тримайте позиції й розміри на цілих числах, обводки ставте Inside або Center так, щоб вони лягали на сітку.'],
+['Ореол навколо PNG','біла облямівка на краях',sv(`<circle cx="56" cy="55" r="34" fill="#ff3b30"/><circle cx="56" cy="55" r="34" fill="none" stroke="#fff" stroke-width="5"/><circle cx="56" cy="55" r="36.5" fill="none" stroke="#111" stroke-width="1" stroke-dasharray="2 2"/>${tx(56,104,'ореол',9)}<circle cx="146" cy="55" r="34" fill="#ff3b30"/>${tx(146,104,'чисто',9)}`),'Біла чи темна облямівка навколо прозорого спрайта при масштабуванні. Колір повністю прозорих пікселів (часто білий) підмішується до краю.','<b>Як боротися:</b> експортуйте без фону, «розширюйте» колір краю в прозору зону (dilate, solidify), обговоріть з технічним художником premultiplied alpha.'],
+['Обрізка і overdraw','прозоре теж коштує',sv(`<rect x="10" y="10" width="90" height="90" fill="none" stroke="#111" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="40" y="40" width="30" height="30" rx="6" fill="#ff3b30"/>${tx(55,108,'до обрізки',8)}<rect x="130" y="40" width="30" height="30" rx="6" fill="#ff3b30"/><rect x="130" y="40" width="30" height="30" fill="none" ${k}/>${tx(145,108,'після',8)}`),'Порожні прозорі поля в PNG займають пам’ять, а великі напівпрозорі шари поверх одне одного змушують відеокарту малювати той самий піксель кілька разів (overdraw). На слабких телефонах це гальмує.','<b>Порада:</b> обрізайте прозорі поля (trim), не кладіть повноекранні напівпрозорі шари без потреби, затемнення фону робіть одним шаром.'],
+['Текст і SDF-шрифти','текст ніколи не в картинці',sv(`<text x="56" y="78" font-family="Unbounded,sans-serif" font-size="62" font-weight="800" fill="#ffc800" stroke="#111" stroke-width="6" paint-order="stroke">Аа</text><text x="150" y="40" font-family="Onest,sans-serif" font-size="12" font-weight="700" fill="#111">EN · UA</text><text x="150" y="58" font-family="Onest,sans-serif" font-size="12" font-weight="700" fill="#111">DE · AR</text><text x="150" y="76" font-family="Onest,sans-serif" font-size="12" font-weight="700" fill="#111">JA · VI</text>`),'Текст у грі живе окремим шаром, щоб його перекласти. У Unity його рендерить TextMeshPro через SDF: шрифт чіткий у будь-якому розмірі, а обводка й тінь — налаштування, а не намальований ефект.','<b>Важливо:</b> ліцензія шрифту має дозволяти вбудовування в гру (app або embedding license), і шрифт має містити кирилицю, грецьку, в’єтнамську, бо гра йде в усі мови.'],
+['Стани кнопки','одна кнопка, п’ять вигляду',sv(`${['звич.','натиск.','неакт.','закрита','фокус'].map((s,i)=>`<g transform="translate(${6+i*38} 30)"><rect y="${i===1?4:0}" width="32" height="26" rx="6" fill="${i===2?'#bbb':i===3?'#777':'#3ccf5a'}" stroke="#111" stroke-width="${i===4?3.5:2}"/>${i===0?'<rect y="26" width="32" height="4" rx="2" fill="#111" opacity=".4"/>':''}${i===3?'<rect x="12" y="10" width="8" height="8" rx="1" fill="#fff"/><path d="M13 10v-3a3 3 0 0 1 6 0v3" fill="none" stroke="#fff" stroke-width="1.5"/>':''}${tx(16,52,s,8)}</g>`).join('')}`),'Звичайний, натиснутий, неактивний, заблокований, у фокусі (для геймпада і клавіатури). Часто ще «з бейджем» і «з таймером». Рушій інколи не малює окремі картинки, а тонує один спрайт.','<b>У Figma:</b> стани — це варіанти (variants) одного компонента. Віддавайте всі стани разом, а не тільки красивий звичайний.'],
+['Figma і рушій','що на що перекладається',sv(`${[['Auto layout','Layout Group'],['Component','Prefab'],['Variants','States'],['Constraints','Anchors'],['Styles','Shared styles']].map(([a,b],i)=>`<text x="10" y="${18+i*20}" font-size="10" font-family="Onest,sans-serif" font-weight="700" fill="#111">${a}</text><path d="M86 ${14+i*20}h26" stroke="#111" stroke-width="1.5"/><path d="M108 ${11+i*20}l4 3-4 3" fill="none" stroke="#111" stroke-width="1.5"/><text x="118" y="${18+i*20}" font-size="10" font-family="Onest,sans-serif" font-weight="700" fill="#111">${b}</text>`).join('')}`),'Майже кожне поняття Figma має пару в Unity чи Unreal. Але не все переноситься: блюр, режими накладання і складні тіні в рушії зазвичай потребують шейдерів.','<b>Порада:</b> ефекти, яких немає в рушії, «запікайте» в спрайт. Перед тим як малювати складний ефект, спитайте технічного художника.'],
+['Назви і експорт','щоб розробник знайшов файл',sv(`${['btn_play_normal.png','btn_play_pressed.png','icon_coin_64.png','frame_popup_9s.png'].map((s,i)=>`<rect x="20" y="${10+i*23}" width="160" height="18" rx="3" fill="#fff" ${k}/><text x="28" y="${23+i*23}" font-size="10" font-family="monospace" font-weight="700" fill="#111">${s}</text>`).join('')}`),'Назви шарів і файлів — це інтерфейс між дизайнером і розробником. Префікс типу (btn, icon, frame, bg), ім’я, стан, розмір. Без пробілів і кирилиці.','<b>Порада:</b> узгодьте з командою конвенцію назв до першого експорту і тримайте її у UI-біблії проєкту.'],
+['Анімація UI','як рух потрапляє в гру',sv(`<circle cx="40" cy="30" r="10" ${w} ${k}/><path d="M40 40v28M40 50l-16 10M40 50l16 10M40 68l-10 22M40 68l10 22" stroke="#111" stroke-width="3" stroke-linecap="round"/>${[[40,40],[40,50],[40,68]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#ff3b30"/>`).join('')}${tx(40,106,'Spine',9)}${Array.from({length:4},(_,i)=>`<rect x="${88+i*26}" y="30" width="22" height="40" fill="#fff" ${k}/><circle cx="${99+i*26}" cy="${44+(i%2)*6}" r="6" fill="#111" opacity=".4"/>`).join('')}${tx(138,106,'спрайт-шит',9)}`),'Скелетна 2D-анімація (Spine) для персонажів і великих елементів, покадрові спрайт-шити для дрібних ефектів, частинки (particles) у рушії, твіни (поява, підстрибування) налаштовуються прямо в коді чи редакторі.','<b>Для аніматора:</b> віддавайте розшаровані PSD з окремими частинами (руки, очі, промені), а не одну плоску картинку.']];
+document.getElementById('craftg').innerHTML=craft.map(c=>`<article class="cr"><figure>${c[2]}</figure><div><h3>${c[0]}</h3><span class="ua">${c[1]}</span><p>${c[3]}</p><p class="tip">${c[4]}</p></div></article>`).join('');
+
+/* interview */
+const qa=[
+['Tell us about yourself. Why games?','Розкажіть про себе. Чому ігри?','Міст замість виправдань: роки книжкової графіки — це візуальна оповідь, типографіка, ієрархія, робота з серіями. Гра — та сама книжка, тільки інтерактивна. Одне речення про те, яка гра «зачепила» і чому.'],
+['What’s your favourite game UI?','Ваш улюблений ігровий UI?','Мати дві відповіді: одну мобільну (Royal Match або Marvel Snap) і одну «для смаку» (Balatro, Disco Elysium). Говорити за шаблоном з п’яти кроків, а не «бо красиво».'],
+['Walk us through your process.','Опишіть свій процес.','Флоу, вайрфрейм, мокап, прототип, UI-кіт, передача в рушій. Окремо сказати, на якому кроці підключається AI і де фінальне рішення за нею.'],
+['How do you design for different screens?','Як ви дизайните під різні екрани?','Safe area, прив’язка елементів до країв, макет для найвужчого (20:9) і найширшого (планшет 4:3) екрана. Перевіряти на найменшому телефоні.'],
+['How do you handle localization?','Як ви працюєте з локалізацією?','Запас 30–40% довжини, жодного тексту в картинках, автопідбір розміру шрифту, перевірка німецькою і псевдолокалізацією. Пам’ятати про арабську справа наліво.'],
+['How do you hand off to developers?','Як ви передаєте роботу розробникам?','Компоненти зі станами, 9-slice для рамок, зрозумілі назви шарів, розміри експорту, атласи. Специфікація відступів і анімацій. Регулярно дивитись, як екран виглядає в білді.'],
+['How do you know your UI works?','Як ви знаєте, що ваш UI працює?','Плейтести (дивитись, де гравець зависає), метрики (конверсія, проходження туторіалу, відтік на кроці), A/B-тести. Красивий екран без цифр — гіпотеза.'],
+['How would you improve this screen?','Як би ви покращили цей екран?','Часто це живе завдання на співбесіді. Не критикувати одразу: спершу назвати мету екрана, потім ієрархію, і лише тоді одна-дві пропозиції з тим, як їх перевірити.'],
+['How do you use AI?','Як ви використовуєте AI?','Див. главу 6: AI для ширини, руки для глибини. Назвати конкретні інструменти і чесно сказати, що фінальний арт іде через неї і відповідає правилам студії.'],
+['How do you design offers without being predatory?','Як дизайнити оффери і не бути нечесним?','Чесна цінність і зрозуміла ціна, справжні таймери, легко закрити, без фальшивих «останніх шансів». Гравець, який почувається обдуреним, іде з гри, а це гірше за одну втрачену покупку.']];
+document.getElementById('qa').innerHTML=qa.map(q=>`<details><summary><div>${q[0]}<span>${q[1]}</span></div></summary><p>${q[2]}</p></details>`).join('');
+const phr=[
+['I come from N years of book design, so typography and visual hierarchy are my core strengths.','Представитись: досвід як перевага. Кількість років поставте свою.'],
+['The main goal of this screen is…','Почати будь-який розбір з мети.'],
+['The first thing my eye goes to is…, then…','Говорити про ієрархію.'],
+['This button needs a pressed, disabled and locked state.','Показати, що думаєте станами.'],
+['I’d keep the primary action in the thumb zone.','Мобільна ергономіка.'],
+['I’d leave about thirty percent extra space for localization.','Локалізація.'],
+['I’d validate this with a playtest before polishing it.','Сказати, що перевіряєте, а не вгадуєте.'],
+['Could you tell me more about your UI pipeline and engine?','Питання до студії наприкінці. Задати обов’язково.'],
+['What does a typical week look like for the UI team?','Ще одне хороше питання до студії.']];
+document.getElementById('phr').innerHTML=phr.map(p=>`<tr><td lang="en" data-l="Англійською">${p[0]}</td><td data-l="Коли">${p[1]}</td></tr>`).join('');
+const gloss=[
+['Core loop','головний цикл дій, який гравець повторює'],['Meta','шар над рівнями: будівництво, колекція, прогрес'],['LiveOps','постійні івенти й оновлення живої гри'],['FTUE','перші хвилини гри, онбординг'],
+['Retention D1 / D7','частка гравців, що повернулись на 1-й і 7-й день'],['Conversion','частка гравців, що зробили цільову дію, часто покупку'],['IAP','покупка всередині гри'],['ARPDAU','середній дохід на активного гравця за день'],
+['Soft / hard currency','валюта, яку заробляють, і та, яку переважно купують'],['Sink / source','куди валюта витрачається і звідки береться'],['Game feel','відчуття від керування і фідбеку, ширше за juice'],['Readability','як швидко гравець розуміє, що на екрані'],
+['9-slice','рамка, що розтягується без спотворення кутів'],['Atlas / sprite sheet','усі дрібні картинки UI на одному аркуші, щоб гра працювала швидше'],['Prefab','готовий збережений об’єкт у Unity, наприклад вікно'],['Anchors','прив’язка елемента до країв екрана'],
+['Pseudo-localization','фальшиві довгі тексти для перевірки макета'],['A/B test','дві версії для різних груп гравців, порівняння метрик'],['Playtest','спостереження за живими гравцями'],['Placeholder','тимчасовий арт до фіналу'],
+['Build','зібрана версія гри для перевірки'],['Hand-off','передача макетів розробникам'],['UI kit','бібліотека компонентів і стилів гри'],['Style guide / UI bible','правила стилю UI для всієї команди']];
+document.getElementById('gloss').innerHTML=gloss.map(g=>`<div><b>${g[0]}</b><span>${g[1]}</span></div>`).join('');
+
+/* resources */
+const R=window.RES||[];
+document.getElementById('res').innerHTML=R.map(r=>`<a href="${r[2]}" target="_blank" rel="noopener"><b>${r[0]}</b><span>${r[1]}</span><em>${r[3]}</em></a>`).join('');
+
+/* progress */
+const upd=()=>{const all=[...document.querySelectorAll('[data-k]')];const n=all.filter(x=>x.checked).length;const p=all.length?Math.round(n/all.length*100):0;document.getElementById('barfill').style.width=p+'%';document.getElementById('barnum').textContent=`${p}% · ${n} з ${all.length}`};
+document.addEventListener('change',e=>{const k=e.target.dataset?.k;if(!k)return;st[k]=e.target.checked;save();upd()});
+upd();
+
+/* language switch keeps the current section */
+document.querySelectorAll('nav .lang a').forEach(a=>a.addEventListener('click',e=>{if(location.hash){e.preventDefault();location.href=a.getAttribute('href')+location.hash}}));
+/* hero legend highlight */
+const svg=document.getElementById('anat');
+document.querySelectorAll('.legend li[data-p]').forEach(li=>{
+ const on=v=>{svg.classList.toggle('focus',v);li.classList.toggle('on',v);svg.querySelectorAll(`.part[data-p="${li.dataset.p}"]`).forEach(p=>p.classList.toggle('on',v))};
+ li.addEventListener('mouseenter',()=>on(true));li.addEventListener('mouseleave',()=>on(false));
+});
+
+}
+</script>
+</body>
+</html>
