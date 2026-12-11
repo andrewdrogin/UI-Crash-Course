@@ -46,6 +46,32 @@ nav a{flex:none;text-decoration:none;font-size:14px;font-weight:500;padding:8px 
 nav a:hover,nav a:focus-visible{background:var(--gold);color:#111;outline:none}
 nav .lang{margin-left:auto;display:flex;gap:2px;flex:none}
 nav .lang a[aria-current]{background:var(--bg);color:var(--ink)}
+
+/* scroll scrubber: reading depth + jump/drag through the document */
+.scrub{position:fixed;top:0;left:0;right:0;height:12px;z-index:50;background:#111;cursor:pointer;touch-action:none}
+.scrub i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold);pointer-events:none}
+.scrub b{position:absolute;top:0;bottom:0;width:2px;background:#111;pointer-events:none}
+.scrub:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+body{padding-top:12px}
+@media(min-width:900px){nav{top:12px}}
+@media(pointer:coarse){.scrub{height:18px}body{padding-top:18px}}
+/* process */
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:#111;border:2px solid #111;counter-reset:fl}
+.flow li{counter-increment:fl;background:var(--bg);padding:16px 14px 18px;display:flex;flex-direction:column;gap:8px}
+.flow li::before{content:counter(fl);font:800 40px/1 Unbounded,sans-serif;color:var(--red)}
+.flow b{font:600 15px Unbounded,sans-serif}
+.flow span{font-size:14.5px;line-height:1.5}
+.flow em{font-style:normal;font-size:13.5px;color:var(--soft);margin-top:auto;border-top:1px solid var(--line);padding-top:8px}
+.flow .who{font:600 11px Unbounded,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
+.roles.eight{grid-template-columns:repeat(4,minmax(0,1fr))}
+.roles.eight p+p{margin-top:6px;color:var(--soft)}
+@media(max-width:1000px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.flow{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){.roles.eight{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.roles.eight{grid-template-columns:minmax(0,1fr)}}
+/* hero on narrow screens: keep the phone in view while reading the legend */
+@media(max-width:900px){.plate{align-items:start}.plate .phone{position:sticky;top:12px;z-index:2;background:var(--gold);padding:8px 0;max-width:none;width:100%}.plate .phone svg{max-width:min(210px,52vw);margin:0 auto}}
+@media(max-width:900px) and (pointer:coarse){.plate .phone{top:18px}}
 @media(min-width:900px){nav{position:sticky;top:0}}
 /* hero */
 .hero h1{grid-column:1/-1;margin-bottom:22px}
@@ -221,6 +247,7 @@ blockquote.quiet{background:var(--bg);color:var(--ink);border-left:6px solid var
 .qa summary span{font-weight:400;color:var(--soft);font-size:14px;display:block}
 .qa details p{font-size:15px;margin:0 0 12px}
 .qa summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%}
 th{text-align:left;font:600 13px Unbounded,sans-serif;padding:10px 12px;border-bottom:2px solid var(--ink)}
 td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
@@ -244,8 +271,9 @@ footer{padding:28px max(5vw,16px) 40px;font-size:14px;color:var(--soft);border-t
 </head>
 <body>
 
+<div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Прогрес читання. Торкніться або протягніть, щоб перейти" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
 <nav aria-label="Розділи"><div class="wrap">
-<a href="#plan">0 · План</a><a href="#basics">1 · Основи</a><a href="#patterns">2 · Патерни</a><a href="#craft">3 · Ремесло</a><a href="#games">4 · Ігри</a><a href="#interview">5 · Співбесіда</a><a href="#ai">6 · AI</a><a href="#resources">7 · Ресурси</a>
+<a href="#plan">0 · План</a><a href="#basics">1 · Основи</a><a href="#patterns">2 · Патерни</a><a href="#craft">3 · Ремесло</a><a href="#process">4 · Процес</a><a href="#games">5 · Ігри</a><a href="#interview">6 · Співбесіда</a><a href="#ai">7 · AI</a><a href="#resources">8 · Ресурси</a>
 <span class="lang" aria-label="Мова"><a href="index.html" aria-current="page">UA</a><a href="ru.html" lang="ru">RU</a></span>
 </div></nav>
 
@@ -297,7 +325,7 @@ footer{padding:28px max(5vw,16px) 40px;font-size:14px;color:var(--soft);border-t
 <li data-p="5"><i class="pin">5</i><div><b>Головна дія (CTA)</b><span>Одна найбільша кнопка на екрані. Номер рівня на ній — і мета, і обіцянка.</span></div></li>
 <li data-p="6"><i class="pin">6</i><div><b>Таб-бар і бейджі</b><span>Магазин, команда, колекція. Червона крапка з числом кличе зайти.</span></div></li>
 <li data-p="0"><i class="pin">7</i><div><b>Мета-шар</b><span>Замок, місто, кімната, які гравець відбудовує за зірки. Сенс проходити рівні.</span></div></li>
-<li class="small" style="display:block;padding:10px">Наведіть на пункт, щоб підсвітити частину екрана. Узагальнена схема лобі казуальної гри, а не копія конкретного проєкту.</li>
+<li class="small" style="display:block;padding:10px">Наведіть або торкніться пункту, щоб підсвітити частину екрана. Узагальнена схема лобі казуальної гри, а не копія конкретного проєкту.</li>
 </ol>
 </div>
 </div></header>
@@ -368,13 +396,111 @@ footer{padding:28px max(5vw,16px) 40px;font-size:14px;color:var(--soft);border-t
 <div class="craft" id="craftg"></div>
 </div></section>
 
-<section class="band" id="games"><div class="wrap">
-<div class="chap"><div class="num">4</div><div class="ttl"><h2>Ігри, на яких усе видно</h2><p class="lead">Кожна картка — розворот: що за гра, чим вона важлива, схема ключового екрана і що саме на ньому розглядати. Схеми намальовані спрощено, справжні скріни — за посиланнями на бази UI.</p></div></div>
+<section class="band" id="process"><div class="wrap">
+<div class="chap"><div class="num">4</div><div class="ttl"><h2>Як іде робота: флоу UI/UX-художника</h2><p class="lead">Ігровий UI роблять командою, і більша частина роботи — не малювання, а питання, узгодження і передача. На співбесіді люди з досвідом впізнають одне одного саме за цим: хто що дає, що питати до старту, кому що віддавати.</p></div></div>
+
+<h3 class="sub">З ким ти працюєш</h3>
+<p class="small">У маленькій студії одна людина буває кількома ролями одразу, але функції лишаються ті самі.</p>
+<div class="roles eight">
+<div><h3>Геймдизайнер (GD)</h3><p>Пише GDD: механіку, флоу екранів, стани, тексти, крайні випадки. Часто дає драфтові мокапи сірими блоками.</p><p>Чекає від тебе: зрозумілий UX, що працює на механіку.</p></div>
+<div><h3>Арт-директор (AD)</h3><p>Тримає стиль гри. Дає арт-бібл, стайлгайд, дошку в Miro чи PureRef з референсами.</p><p>Чекає від тебе: стиль без відхилень, якість, ріст UI-кіта.</p></div>
+<div><h3>Продюсер / PM</h3><p>Ставить задачі в трекер (Jira, YouTrack), рахує терміни і пріоритети.</p><p>Чекає від тебе: оцінку часу і чесний статус.</p></div>
+<div><h3>Технічний художник</h3><p>Знає обмеження рушія: атласи, пам’ять, шейдери, формати.</p><p>Чекає від тебе: правильну нарізку, назви, розміри, 9-slice.</p></div>
+<div><h3>UI-розробник</h3><p>Збирає твої екрани в Unity чи Unreal і підключає логіку.</p><p>Чекає від тебе: макет зі всіма станами, відступами, анімаціями.</p></div>
+<div><h3>Аніматор / VFX</h3><p>Оживляє появи вікон, нагороди, кнопки. Spine, After Effects, частинки.</p><p>Чекає від тебе: розкладені шари і опис руху.</p></div>
+<div><h3>Локалізація</h3><p>Перекладає тексти на 10–15 мов, веде ключі рядків.</p><p>Чекає від тебе: місце під довгі мови і список текстів.</p></div>
+<div><h3>QA</h3><p>Тестує білд на різних пристроях, заводить баги.</p><p>Чекає від тебе: макет-еталон, з яким звіряти.</p></div>
+</div>
+
+<h3 class="sub">Від задачі до білда</h3>
+<ol class="flow">
+<li><span class="who">GD · AD · PM</span><b>Задача</b><span>Тікет у трекері і кікоф: що за фіча, навіщо гравцю, які вікна, дедлайн.</span><em>Ти даєш оцінку часу і ставиш питання одразу.</em></li>
+<li><span class="who">GD</span><b>Вичитати GDD</b><span>Механіка, флоу, стани кожного вікна, тексти, крайні випадки. Знайти драфтові мокапи геймдизайнера.</span><em>Список вікон і станів, список питань.</em></li>
+<li><span class="who">AD</span><b>Референси</b><span>AD дає дошку в Miro з рефами і арт-бібл. Ти доповнюєш її з Game UI Database і схожих ігор.</span><em>Узгоджений напрям стилю.</em></li>
+<li><span class="who">Тех. художник · розробник</span><b>Технічні питання</b><span>Базова роздільність, аспекти, safe area, орієнтація, ліміти атласів, шрифти, мови.</span><em>Технічні рамки зафіксовані до малювання.</em></li>
+<li><span class="who">GD</span><b>Вайрфрейм</b><span>Сірі блоки у Figma: ієрархія, флоу, усі стани. Узгодити логіку з GD до будь-якого стилю.</span><em>Апрув UX від GD.</em></li>
+<li><span class="who">AD</span><b>Ключовий екран</b><span>Один екран у фінальному стилі. На ньому домовляєтесь про стиль, перш ніж малювати решту.</span><em>Апрув стилю від AD.</em></li>
+<li><span class="who">ти</span><b>Усі екрани і UI-кіт</b><span>Решта вікон на компонентах: кнопки, плашки, іконки, стани, 9-slice. Нові елементи одразу йдуть у кіт.</span><em>Макети і оновлений кіт.</em></li>
+<li><span class="who">GD · AD</span><b>Прототип і рев’ю</b><span>Клікабельний прототип у Figma з переходами. Показ GD і AD, правки, нова ітерація. Фідбек — у коментарях Figma.</span><em>Фінальний апрув.</em></li>
+<li><span class="who">розробник · аніматор · лок.</span><b>Передача</b><span>Нарізка, специфікація, опис анімацій, тексти. Окремо для кожного, хто збирає далі.</span><em>Пакет передачі.</em></li>
+<li><span class="who">QA · розробник</span><b>Перевірка в білді</b><span>Дивишся екран у грі на телефоні: відступи, шрифти, стани, довгі мови. Заводиш правки.</span><em>UI у грі збігається з макетом.</em></li>
+</ol>
+
+<div class="cols2" style="margin-top:56px">
+<div>
+<h3 style="font-size:24px;margin-bottom:12px">Що спитати до старту</h3>
+<ul class="ticks">
+<li>Базова роздільність макета: часто 1080×1920 або 1440×2560 для портрета. Від неї рахуються всі розміри.</li>
+<li>Аспекти: від 4:3 (iPad) до 19.5:9 і 20:9 (сучасні телефони). Що тягнеться, що стоїть на місці.</li>
+<li>Safe area: виріз камери і нижня смужка iPhone. Нічого важливого туди не ставити.</li>
+<li>Орієнтація: портрет, ландшафт чи обидві.</li>
+<li>Мінімальна зона дотику: 44×44 pt на iOS, 48×48 dp на Android.</li>
+<li>Мови і найдовша з них. Німецька зазвичай на третину довша за англійську.</li>
+<li>Шрифти і їхні ліцензії, кирилиця й азійські мови.</li>
+<li>Атласи і пам’ять: розміри текстур, що можна, що ні.</li>
+<li>Формат передачі: PNG, @2x чи @3x, назви файлів, папки.</li>
+</ul>
+</div>
+<div>
+<h3 style="font-size:24px;margin-bottom:12px">Що і кому віддаєш</h3>
+<div class="scroll"><table>
+<tr><th>Кому</th><th>Що</th></tr>
+<tr><td>UI-розробнику</td><td>Макет усіх станів, нарізку спрайтів, розміри і відступи, бордери 9-slice, поведінку при різних аспектах.</td></tr>
+<tr><td>Технічному художнику</td><td>Спрайти за правилами назв, розподіл по атласах, шрифти.</td></tr>
+<tr><td>Аніматору</td><td>Шари окремо, опис або референс руху, тривалість.</td></tr>
+<tr><td>Локалізації</td><td>Список текстів, максимальну довжину рядків.</td></tr>
+<tr><td>QA</td><td>Посилання на фінальні макети як еталон.</td></tr>
+<tr><td>GD і AD</td><td>Прототип, оновлений UI-кіт, нотатки про рішення.</td></tr>
+</table></div>
+</div>
+</div>
+
+<h3 class="sub">Що ще буває в роботі</h3>
+<div class="roles eight">
+<div><h3>Маркетинг і стор</h3><p>Іконка застосунку, скріни для App Store і Google Play, банери і кадри для реклами. Часто це теж задачі UI-художника.</p></div>
+<div><h3>LiveOps</h3><p>Івенти кожні 1–2 тижні: рескіни вікон під тему, банери, нагороди. Тому кіт будують шаблонами, які легко перефарбувати.</p></div>
+<div><h3>Аналітика і A/B-тести</h3><p>Магазин, оффери і FTUE тестують варіантами. Буває, що малюєш дві версії вікна, а перемагає та, що краще продає.</p></div>
+<div><h3>Монетизація</h3><p>Магазин і оффери узгоджують ще й з продюсером чи монетизаційним дизайнером: ціна, бейдж «вигідно», таймер.</p></div>
+<div><h3>Плейтести і UX-дослідження</h3><p>Гравцям дають прототип і дивляться, де вони плутаються. Результат — правки в UX, а не в красі.</p></div>
+<div><h3>Доступність</h3><p>Розмір тексту, контраст, режими для дальтоніків, не кодувати сенс тільки кольором.</p></div>
+<div><h3>Аутсорс</h3><p>Іконки чи арт часто малює зовнішня студія. Тоді ти пишеш їм бриф і приймаєш роботу.</p></div>
+<div><h3>Дизайн-система</h3><p>На великих проєктах UI-кіт стає дизайн-системою з правилами, і її ведуть як окремий продукт.</p></div>
+</div>
+
+<h3 class="sub">Коли щось іде не так</h3>
+<div class="scroll"><table>
+<tr><th>Ситуація</th><th>Що робити</th></tr>
+<tr><td>GDD змінився посеред роботи</td><td>Зафіксувати, що саме змінилось, переоцінити терміни, сказати продюсеру. Не переробляти мовчки.</td></tr>
+<tr><td>GD і AD хочуть різного</td><td>Показати обидва варіанти поруч і попросити рішення разом, а не обирати самій.</td></tr>
+<tr><td>GDD немає або він порожній</td><td>Написати свій короткий флоу і список станів, узгодити з GD. Це і є UX-робота.</td></tr>
+<tr><td>Правки після апруву</td><td>Можна, але як нова задача з оцінкою, а не «швиденько».</td></tr>
+<tr><td>Розробник зібрав не так, як у макеті</td><td>Скрін з гри поруч з макетом, конкретні цифри, тікет. Без емоцій, разом з розробником.</td></tr>
+<tr><td>Не вистачає часу</td><td>Запропонувати спрощення: менше станів анімації, перевикористати компонент. Вирішує продюсер.</td></tr>
+</table></div>
+
+<h3 class="sub">Звички, за якими видно досвід</h3>
+<ul class="ticks">
+<li>Не малювати фінальний стиль, поки GD не погодив вайрфрейм. Інакше половина роботи йде в смітник.</li>
+<li>Кожне вікно одразу у всіх станах: порожнє, завантаження, помилка, найдовший текст, нуль ресурсів.</li>
+<li>Figma в порядку: сторінки, назви шарів, компоненти, а не копії. Розробник відкриває файл і одразу розуміє.</li>
+<li>Фідбек фіксувати письмово, в коментарях або в тікеті. Усні правки забуваються.</li>
+<li>Чесна оцінка часу і статус до дедлайну, а не в день дедлайну.</li>
+<li>Дивитись свій UI на справжньому телефоні, а не тільки в Figma на моніторі.</li>
+<li>Після релізу робота не закінчується: LiveOps-івенти, рескіни, A/B-тести вікон магазину.</li>
+</ul>
+
+<div class="example">
+<p class="small">Типове питання: «Як ви працюєте з геймдизайнерами?» Відповідь англійською, бо так питають на міжнародних співбесідах.</p>
+<blockquote>I start from the GDD and the designer’s draft mockups, and I list every window and state before drawing anything. I clarify the technical limits early: resolution, aspect ratios, safe area, the longest language. Wireframes go to the game designer first; style goes to the art director on one key screen. Then I build the rest from the UI kit, share a clickable prototype, and hand off specs, sliced sprites and animation notes to the developers.</blockquote>
+</div>
+</div></section>
+<section class="band panel" id="games"><div class="wrap">
+<div class="chap"><div class="num">5</div><div class="ttl"><h2>Ігри, на яких усе видно</h2><p class="lead">Кожна картка — розворот: що за гра, чим вона важлива, схема ключового екрана і що саме на ньому розглядати. Схеми намальовані спрощено, справжні скріни — за посиланнями на бази UI.</p></div></div>
 <div id="glist"></div>
 </div></section>
 
-<section class="band panel" id="interview"><div class="wrap">
-<div class="chap"><div class="num">5</div><div class="ttl"><h2>Як говорити про UI на співбесіді</h2><p class="lead">На співбесіді майже завжди просять розібрати чийсь екран або власну роботу. Виграє не той, хто знає більше ігор, а той, хто розбирає системно і говорить мовою студії. Нижче шаблон, питання з підказками і готові фрази.</p></div></div>
+<section class="band" id="interview"><div class="wrap">
+<div class="chap"><div class="num">6</div><div class="ttl"><h2>Як говорити про UI на співбесіді</h2><p class="lead">На співбесіді майже завжди просять розібрати чийсь екран або власну роботу. Виграє не той, хто знає більше ігор, а той, хто розбирає системно і говорить мовою студії. Нижче шаблон, питання з підказками і готові фрази.</p></div></div>
 <h3 class="sub">Розбір будь-якого екрана за п’ять кроків</h3>
 <ol class="steps">
 <li><b>Мета</b><span>Навіщо цей екран гравцеві і навіщо бізнесу. «Гравець хоче продовжити рівень, студія хоче продати +5 ходів».</span></li>
@@ -396,8 +522,8 @@ footer{padding:28px max(5vw,16px) 40px;font-size:14px;color:var(--soft);border-t
 <div class="gloss" id="gloss"></div>
 </div></section>
 
-<section class="band" id="ai"><div class="wrap">
-<div class="chap"><div class="num">6</div><div class="ttl"><h2>AI в ігровому UI</h2><p class="lead">У 2026 році AI вже в пайплайні більшості студій, але його бояться за юридичні ризики і непослідовний стиль. Сильна позиція звучить так: AI дає ширину, а смак, система і фінальна якість лишаються за художником.</p></div></div>
+<section class="band panel" id="ai"><div class="wrap">
+<div class="chap"><div class="num">7</div><div class="ttl"><h2>AI в ігровому UI</h2><p class="lead">У 2026 році AI вже в пайплайні більшості студій, але його бояться за юридичні ризики і непослідовний стиль. Сильна позиція звучить так: AI дає ширину, а смак, система і фінальна якість лишаються за художником.</p></div></div>
 <div class="cols2">
 <div>
 <h3 class="sub" style="margin-top:0">Де AI справді допомагає</h3>
@@ -450,7 +576,7 @@ footer{padding:28px max(5vw,16px) 40px;font-size:14px;color:var(--soft);border-t
 </div></section>
 
 <section class="band gold" id="resources"><div class="wrap">
-<div class="chap"><div class="num">7</div><div class="ttl"><h2>Де дивитись далі</h2><p class="lead">Професійні бази і матеріали, якими користуються UI-дизайнери в студіях. Перші дві варто відкрити вже сьогодні.</p></div></div>
+<div class="chap"><div class="num">8</div><div class="ttl"><h2>Де дивитись далі</h2><p class="lead">Професійні бази і матеріали, якими користуються UI-дизайнери в студіях. Перші дві варто відкрити вже сьогодні.</p></div></div>
 <div class="res" id="res"></div>
 </div></section>
 
@@ -930,11 +1056,11 @@ const chk=(id,label)=>`<label class="chk"><input type="checkbox" data-k="${id}"$
 
 /* plan */
 const days=[
-['Основи','Глава 1 цілком. Відкрити Game UI Database, погортати 20 хвилин без мети.'],
+['Основи і процес','Глави 1 і 4. Відкрити Game UI Database, погортати 20 хвилин без мети.'],
 ['Словник і ремесло','Глави 2 і 3. Для кожного патерну знайти приклад у телефоні, ремесло прочитати з олівцем.'],
 ['Мобільний казуал','Match-3, merge, casual social. Встановити 4–5 ігор, по 15 хвилин у кожній.'],
 ['Midcore і колекції','Стратегії, картки, гача. Дивитись магазин, battle pass, івенти.'],
-['Для смаку','PC, консолі, інді. Глава 5: розібрати вголос два екрани за шаблоном.'],
+['Для смаку','PC, консолі, інді. Глава 6: розібрати вголос два екрани за шаблоном.'],
 ['Руками, частина 1','Balatro, Into the Breach, Monument Valley. Робити власні скріни.'],
 ['Руками, частина 2','Dave the Diver, Mahjong Soul, Disco Elysium. Скріни в мудборд.']];
 document.getElementById('days').innerHTML=days.map((d,i)=>`<div class="day${i>4?' hands':''}"><span class="d">${i+1}</span><h3>${d[0]}</h3><p>${d[1]}</p>${chk('day'+(i+1),'Готово')}</div>`).join('');
@@ -1099,6 +1225,26 @@ document.querySelectorAll('.legend li[data-p]').forEach(li=>{
  const on=v=>{svg.classList.toggle('focus',v);li.classList.toggle('on',v);svg.querySelectorAll(`.part[data-p="${li.dataset.p}"]`).forEach(p=>p.classList.toggle('on',v))};
  li.addEventListener('mouseenter',()=>on(true));li.addEventListener('mouseleave',()=>on(false));
 });
+/* tap on a legend item keeps its part highlighted (touch screens have no hover) */
+document.querySelectorAll('.legend li[data-p]').forEach(li=>li.addEventListener('click',()=>{
+ const was=li.classList.contains('on');
+ document.querySelectorAll('.legend li.on').forEach(x=>x.classList.remove('on'));svg.querySelectorAll('.part.on').forEach(p=>p.classList.remove('on'));
+ svg.classList.toggle('focus',!was);if(!was){li.classList.add('on');svg.querySelectorAll(`.part[data-p="${li.dataset.p}"]`).forEach(p=>p.classList.add('on'))}
+}));
+/* scroll scrubber */
+const sc=document.getElementById('scrub'),scf=sc.querySelector('i');
+const maxY=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
+const marks=()=>{sc.querySelectorAll('b').forEach(b=>b.remove());document.querySelectorAll('nav .wrap > a[href^="#"]').forEach(a=>{const t=document.querySelector(a.getAttribute('href'));if(!t)return;const b=document.createElement('b');b.style.left=Math.min(100,t.offsetTop/maxY()*100)+'%';sc.appendChild(b)})};
+const paint=()=>{const p=Math.min(1,scrollY/maxY());scf.style.width=p*100+'%';sc.setAttribute('aria-valuenow',Math.round(p*100));
+ let cur='';document.querySelectorAll('nav .wrap > a[href^="#"]').forEach(a=>{const t=document.querySelector(a.getAttribute('href'));if(t&&t.offsetTop<=scrollY+innerHeight/3)cur=a.textContent});sc.title=cur;sc.setAttribute('aria-valuetext',cur?cur+', '+Math.round(p*100)+'%':Math.round(p*100)+'%')};
+const jump=e=>{const r=sc.getBoundingClientRect();scrollTo({top:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*maxY(),behavior:'auto'})};
+let drag=false;
+sc.addEventListener('pointerdown',e=>{drag=true;sc.setPointerCapture(e.pointerId);jump(e)});
+sc.addEventListener('pointermove',e=>{if(drag)jump(e)});
+sc.addEventListener('pointerup',()=>{drag=false});sc.addEventListener('pointercancel',()=>{drag=false});
+sc.addEventListener('keydown',e=>{const s={ArrowRight:.05,ArrowLeft:-.05,PageDown:.1,PageUp:-.1}[e.key];if(s===undefined)return;e.preventDefault();scrollTo({top:scrollY+s*maxY(),behavior:'auto'})});
+addEventListener('scroll',paint,{passive:true});addEventListener('resize',()=>{marks();paint()});addEventListener('load',()=>{marks();paint()});
+marks();paint();setTimeout(()=>{marks();paint()},800);
 
 }
 </script>
