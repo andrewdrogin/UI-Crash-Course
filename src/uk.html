@@ -69,6 +69,10 @@ nav .lang a[aria-current]{background:var(--bg);color:var(--ink)}
 .scrub b{position:absolute;top:0;bottom:0;width:2px;background:#111;pointer-events:none}
 .scrub u{position:absolute;top:0;bottom:0;display:grid;place-items:center;text-decoration:none;font:600 9px/1 Unbounded,sans-serif;color:#8a877c;pointer-events:none;z-index:1}
 @media(pointer:coarse){.scrub u{font-size:11px}}
+.scrub u{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;padding:0 4px}
+.scrub u em{font:500 9px/1 Onest,sans-serif;font-style:normal;margin-left:4px;letter-spacing:.02em}
+@media(pointer:coarse){.scrub u em{font-size:10px}}
+@media(max-width:760px){.scrub u em{display:none}}
 .scrub:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
 body{padding-top:12px}
 @media(min-width:900px){nav{top:12px}}
@@ -1489,7 +1493,7 @@ const links=()=>[...document.querySelectorAll('nav .wrap > a[href^="#"]')].filte
 const starts=()=>{const m=maxY(),s=links().map((a,i)=>i?Math.min(m,Math.max(0,document.querySelector(a.getAttribute('href')).offsetTop-70)):0);for(let i=1;i<s.length;i++)s[i]=Math.max(s[i],s[i-1]);s.push(m);return s};
 const toF=y=>{const s=starts(),n=s.length-1;let i=0;while(i<n-1&&y>=s[i+1])i++;const len=s[i+1]-s[i];return Math.min(1,(i+(len>0?Math.min(1,Math.max(0,(y-s[i])/len)):1))/n)};
 const toY=f=>{const s=starts(),n=s.length-1,x=Math.min(n-1e-6,Math.max(0,f*n)),i=Math.floor(x);return s[i]+(x-i)*(s[i+1]-s[i])};
-const marks=()=>{sc.querySelectorAll('b,u').forEach(b=>b.remove());const L=links(),n=L.length;L.forEach((a,i)=>{if(i){const b=document.createElement('b');b.style.left=i/n*100+'%';sc.appendChild(b)}const u=document.createElement('u');u.style.left=i/n*100+'%';u.style.width=100/n+'%';u.textContent=a.textContent.split('·')[0].trim();sc.appendChild(u)})};
+const marks=()=>{sc.querySelectorAll('b,u').forEach(b=>b.remove());const L=links(),n=L.length;L.forEach((a,i)=>{if(i){const b=document.createElement('b');b.style.left=i/n*100+'%';sc.appendChild(b)}const u=document.createElement('u');u.style.left=i/n*100+'%';u.style.width=100/n+'%';const [no,nm]=a.textContent.split('·').map(x=>x.trim());u.textContent=no;if(nm){const e=document.createElement('em');e.textContent=' '+nm;u.appendChild(e)}sc.appendChild(u)})};
 const paint=()=>{const p=toF(scrollY),L=links(),cur=L[Math.min(L.length-1,Math.floor(p*L.length))];scf.style.width=p*100+'%';sc.setAttribute('aria-valuenow',Math.round(p*100));
  const t=cur?cur.textContent:'';sc.title=t;sc.setAttribute('aria-valuetext',t)};
 const jump=e=>{const r=sc.getBoundingClientRect();scrollTo({top:toY((e.clientX-r.left)/r.width),behavior:'auto'})};
